@@ -1,5 +1,5 @@
 {
-  "name": "los-magos-del-tiempo",
+  "name": "ICE-RUN",
   "private": true,
   "scripts": {
     "android:add": "npx cap add android",

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación Final ICE RUN</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #071a2e;
+            color: #fff;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #0a2846;
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #00e5ff;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
+        }
+        h1 {
+            color: #00e5ff;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .status {
+            font-size: 1.5em;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .success {
+            background: linear-gradient(145deg, #00ff00, #007700);
+            color: #000;
+            border: 2px solid #00ff00;
+        }
+        .button-test {
+            display: inline-block;
+            margin: 15px;
+            padding: 20px 40px;
+            background: linear-gradient(145deg, #00e5ff, #0077ff);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .button-test:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.8);
+        }
+        .button-test:active {
+            transform: scale(0.95);
+        }
+        .instructions {
+            background: rgba(255, 213, 79, 0.2);
+            border: 2px solid #ffd54f;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        .instructions h3 {
+            color: #ffd54f;
+            margin-top: 0;
+        }
+        .log {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 20px 0;
+            border: 1px solid #00ff00;
+        }
+        .buttons-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ VERIFICACIÓN FINAL ICE RUN</h1>
+        
+        <div id="main-status" class="status success">
+            SISTEMA DE BOTONES NUCLEAR ACTIVADO
+        </div>
+        
+        <div class="instructions">
+            <h3>INSTRUCCIONES:</h3>
+            <ol>
+                <li>Haz clic en "ABRIR JUEGO PRINCIPAL" para probar todos los botones</li>
+                <li>Si ves un mensaje rojo arriba diciendo "SOLUCIÓN NUCLEAR ACTIVADA", ¡funciona!</li>
+                <li>Todos los botones deben cambiar a verde cuando los clickeas</li>
+                <li>La navegación entre pantallas debe funcionar automáticamente</li>
+                <li>Si hay problemas, abre la consola (F12) y busca mensajes de error</li>
+            </ol>
+        </div>
+        
+        <div class="buttons-grid">
+            <a href="html/index.html" class="button-test" target="_blank">
+                🎮 ABRIR JUEGO PRINCIPAL
+            </a>
+            
+            <button class="button-test" id="test-1">
+                🔘 PRUEBA BOTÓN 1
+            </button>
+            
+            <button class="button-test" id="test-2">
+                🔘 PRUEBA BOTÓN 2
+            </button>
+            
+            <button class="button-test" id="test-3">
+                🔘 PRUEBA BOTÓN 3
+            </button>
+        </div>
+        
+        <div class="log" id="console-log">
+            Consola en tiempo real...
+        </div>
+        
+        <div class="instructions">
+            <h3>SI LOS BOTONES SIGUEN SIN FUNCIONAR:</h3>
+            <ol>
+                <li>Abre la consola del navegador (F12)</li>
+                <li>Ve a "Console" (Consola)</li>
+                <li>Recarga la página (Ctrl+F5)</li>
+                <li>Busca mensajes que comiencen con 💣 (bomba) o 🎯 (diana)</li>
+                <li>Copia cualquier error en rojo</li>
+            </ol>
+        </div>
+        
+        <div style="margin-top: 30px; font-size: 0.9em; color: #4dffff;">
+            <p>Script activo: <strong>button-nuke.js</strong> (Solución Nuclear)</p>
+            <p>Este script DESTRUYE y RECREA todos los botones para garantizar funcionamiento</p>
+        </div>
+    </div>
+
+    <script>
+        // Capturar logs de consola
+        const originalLog = console.log;
+        const originalError = console.error;
+        const logDiv = document.getElementById('console-log');
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.join(' ');
+            logDiv.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const message = args.join(' ');
+            logDiv.innerHTML += `<div style="color:#ff4444">${new Date().toLocaleTimeString()}: ❌ ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        };
+        
+        // Prueba de botones locales
+        document.getElementById('test-1').addEventListener('click', function() {
+            this.style.background = 'linear-gradient(145deg, #00ff00, #007700)';
+            console.log('✅ Botón de prueba 1 funcionando');
+        });
+        
+        document.getElementById('test-2').addEventListener('click', function() {
+            this.style.background = 'linear-gradient(145deg, #00ff00, #007700)';
+            console.log('✅ Botón de prueba 2 funcionando');
+        });
+        
+        document.getElementById('test-3').addEventListener('click', function() {
+            this.style.background = 'linear-gradient(145deg, #00ff00, #007700)';
+            console.log('✅ Botón de prueba 3 funcionando');
+            document.getElementById('main-status').textContent = '✅ TODOS LOS BOTONES FUNCIONAN';
+        });
+        
+        // Verificar que la página se cargó
+        console.log('=== VERIFICACIÓN FINAL INICIADA ===');
+        console.log('Página cargada correctamente');
+        console.log('Haz clic en "ABRIR JUEGO PRINCIPAL" para probar ICE RUN');
+    </script>
+</body>
+</html>

@@ -252,7 +252,7 @@ const WEAPONS_DB = {
             range:600 },
   },
 
-  /* ==================== FRANCOTIRADORES (11) ==================== */
+  /* ==================== FRANCOTIRADORES (16) ==================== */
   'precision-rifle': {
     id:'precision-rifle', name:'RIFLE DE PRECISIÓN', category:'FRANCOTIRADORES', icon:'🔭',
     desc:'Francotirador de precisión', art:'╞═══════◉', rarity:'epic',
@@ -362,6 +362,58 @@ const WEAPONS_DB = {
     stats:{ damageMul:4.2, fireRate:1300, projectileSpeed:21, projectileSize:6,
             projectileCount:1, spread:0, piercing:true, projectileColor:'#4dffff',
             slowDuration:1200, range:1400 },
+  },
+
+  /* ==================== NUEVOS FRANCOTIRADORES (5) ==================== */
+  psg_1: {
+    id:'psg_1', name:'PSG-1', category:'FRANCOTIRADORES', icon:'🔭',
+    desc:'Francotirador semiautomático alemán de precisión.', art:'╞═══════◉═', rarity:'epic',
+    attackSpeed:-26, mobility:-16, special:38,
+    upgrade:'Cadencia mejorada con precisión extrema.',
+    unlockLevel:10, unlockRole:'tactician', cost:3800,
+    stats:{ damageMul:3.2, fireRate:750, projectileSpeed:19, projectileSize:5,
+            projectileCount:1, spread:0, piercing:true, projectileColor:'#7bffd0',
+            range:1400 },
+  },
+  m200_intervention: {
+    id:'m200_intervention', name:'M200 INTERVENTION', category:'FRANCOTIRADORES', icon:'🔭',
+    desc:'Francotirador de cerrojo de ultra alcance.', art:'╞══════════◉', rarity:'legend',
+    attackSpeed:-42, mobility:-28, special:48,
+    upgrade:'Alcance extremo y poder de penetración.',
+    unlockLevel:16, unlockRole:'ghostSniper', cost:4800,
+    stats:{ damageMul:4.8, fireRate:1500, projectileSpeed:23, projectileSize:6,
+            projectileCount:1, spread:0, piercing:true, projectileColor:'#d86cff',
+            range:1400 },
+  },
+  l96a1: {
+    id:'l96a1', name:'L96A1', category:'FRANCOTIRADORES', icon:'🔭',
+    desc:'Francotirador británico de largo alcance.', art:'╞════════◉═', rarity:'epic',
+    attackSpeed:-34, mobility:-20, special:42,
+    upgrade:'Precisión táctica mejorada.',
+    unlockLevel:12, unlockRole:'hunter', cost:3600,
+    stats:{ damageMul:3.6, fireRate:1100, projectileSpeed:20, projectileSize:5,
+            projectileCount:1, spread:0, piercing:true, projectileColor:'#4dffff',
+            slowDuration:1400, range:1400 },
+  },
+  sr_25: {
+    id:'sr_25', name:'SR-25', category:'FRANCOTIRADORES', icon:'🔭',
+    desc:'Rifle de tirador designado semiautomático.', art:'╞══════◉══', rarity:'rare',
+    attackSpeed:-22, mobility:-14, special:34,
+    upgrade:'Cadencia rápida con precisión táctica.',
+    unlockLevel:9, unlockRole:'tactician', cost:2800,
+    stats:{ damageMul:2.8, fireRate:850, projectileSpeed:18, projectileSize:5,
+            projectileCount:1, spread:0.01, piercing:true, projectileColor:'#ffd54f',
+            range:1400 },
+  },
+  cheytac_m200: {
+    id:'cheytac_m200', name:'CHEYTAC M200', category:'FRANCOTIRADORES', icon:'🔭',
+    desc:'Sistema de francotirador antimaterial.', art:'╞══════════◉', rarity:'legend',
+    attackSpeed:-40, mobility:-26, special:46,
+    upgrade:'Penetración antimaterial mejorada.',
+    unlockLevel:17, unlockRole:'tank', cost:5000,
+    stats:{ damageMul:5.0, fireRate:1550, projectileSpeed:22, projectileSize:7,
+            projectileCount:1, spread:0, piercing:true, projectileColor:'#ff6b3d',
+            range:1400 },
   },
 
   /* ==================== ESCOPETAS (10) ==================== */

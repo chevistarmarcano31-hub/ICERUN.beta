@@ -1,0 +1,543 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#071a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ICE RUN ❄️</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/levelup.css">
+</head>
+<body>
+<div id="app" class="overlay-open">
+
+  <canvas id="game" width="960" height="640"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud">
+
+    <div class="hud-element hud-hp-position" id="hud-hp">
+      <div class="hud-label">HP <span id="inputModeBadge" class="input-badge is-hidden"></span></div>
+      <div class="hud-bar"><div class="hud-fill" id="hpFill"></div></div>
+      <div class="hud-text" id="hpText">100 / 100</div>
+    </div>
+    <div class="hud-element hud-p2-position is-hidden" id="hud-p2">
+      <div class="hud-label">P2 Â· HP / ESCUDO</div>
+      <div class="hud-bar"><div class="hud-fill hud-p2-fill" id="p2HpFill"></div></div>
+      <div class="hud-text" id="p2HpText">100 / 100</div>
+    </div>
+
+    <div id="abilityBar" class="ability-bar">
+      <div class="ability-slot" id="abilitySlot" data-slot="dash" title="Dash">
+        <div class="ability-icon">ðŸ’¨</div>
+        <div class="ability-cooldown" id="dashCooldown"></div>
+        <div class="ability-key" id="dashKey">SHIFT</div>
+      </div>
+      <div class="ability-slot" id="basicSlot" data-slot="basic" title="Ataque bÃ¡sico">
+        <div class="ability-icon">â„ï¸</div>
+        <div class="ability-cooldown" id="basicCooldown"></div>
+        <div class="ability-key" id="basicKey">Z</div>
+      </div>
+      <div class="ability-slot" id="meleeSlot" data-slot="melee" title="Melee">
+        <div class="ability-icon">ðŸ—¡ï¸</div>
+        <div class="ability-cooldown" id="meleeCooldown"></div>
+        <div class="ability-key" id="meleeKey">E</div>
+      </div>
+      <div class="ability-slot" id="longSlot" data-slot="long" title="RÃ¡faga pesada">
+        <div class="ability-icon">â˜„ï¸</div>
+        <div class="ability-cooldown" id="longCooldown"></div>
+        <div class="ability-key" id="longKey">Q</div>
+      </div>
+      <div class="ability-slot" id="blockSlot" data-slot="block" title="Bloqueo">
+        <div class="ability-icon">ðŸ›¡ï¸</div>
+        <div class="ability-cooldown" id="blockCooldown"></div>
+        <div class="ability-key" id="blockKey">F</div>
+      </div>
+    </div>
+
+    <div class="hud-element hud-top-center-position" id="hud-top-center">
+      <div class="top-center-row">
+        <div class="hud-label no-margin">PISO <span id="floorText">1</span></div>
+        <div id="bossInline" class="boss-inline is-hidden">
+          <span class="boss-inline-name" id="bossInlineName">JEFE</span>
+          <div class="boss-inline-bar">
+            <div class="boss-inline-fill" id="bossInlineFill"></div>
+          </div>
+          <span class="boss-inline-hp" id="bossInlineHp">0/0</span>
+        </div>
+      </div>
+      <!-- Reto del piso -->
+      <div class="challenge-badge is-hidden" id="challengeBadge">
+        <span class="challenge-icon" id="challengeIcon">âš”</span>
+        <span class="challenge-text" id="challengeText">Reto</span>
+      </div>
+    </div>
+
+    <div class="hud-element hud-rooms-position" id="hud-rooms">
+      <div class="hud-label">SALAS</div>
+      <div class="hud-value" id="roomsText">0 / 0</div>
+    </div>
+
+    <div class="hud-element hud-coins-position" id="hud-coins">
+      <div class="hud-label">MONEDAS</div>
+      <div class="hud-value gold" id="runCoinsText">â—† 0</div>
+    </div>
+
+    <div class="hud-element hud-stats-position" id="hud-stats">
+      <div class="hud-label">ATK Â· DEF Â· VEL Â· CRIT</div>
+      <div class="hud-value" id="statsText">10 Â· 0 Â· 3.2 Â· 5%</div>
+    </div>
+
+    <div class="hud-element hud-xp-position" id="hud-xp">
+      <div class="hud-label">NIVEL <span id="levelText">1</span> Â· XP</div>
+      <div class="xp-bar">
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+      <div class="hud-text" id="xpText">0 / 20</div>
+    </div>
+
+    <div id="consumableBar" class="consumable-bar"></div>
+
+    <canvas id="minimap" width="180" height="180" class="minimap"></canvas>
+
+    <div id="bossLockMsg" class="boss-lock-msg is-hidden">
+      ðŸ”’ CÃMARA DEL JEFE BLOQUEADA â€” Limpia todas las salas primero
+    </div>
+
+  </div>
+
+  <div id="touchControls" class="touch-controls" aria-label="Controles tÃ¡ctiles">
+    <div id="touchJoystick" class="touch-joystick" aria-label="Mover personaje">
+      <div id="touchJoystickKnob" class="touch-joystick-knob"></div>
+    </div>
+    <div id="touchActions" class="touch-actions">
+      <button id="touchDash" class="touch-action touch-action-dash" data-touch-action="dash" aria-label="Dash">ðŸ’¨</button>
+      <button id="touchBasic" class="touch-action touch-action-basic" data-touch-action="basic" aria-label="Ataque">â„ï¸</button>
+      <button id="touchMelee" class="touch-action touch-action-melee" data-touch-action="melee" aria-label="Melee">ðŸ—¡ï¸</button>
+      <button id="touchLong" class="touch-action touch-action-long" data-touch-action="long" aria-label="RÃ¡faga pesada">â˜„ï¸</button>
+      <button id="touchBlock" class="touch-action touch-action-block" data-touch-action="block" aria-label="Bloquear">ðŸ›¡ï¸</button>
+      <button id="touchInteract" class="touch-action touch-action-interact" data-touch-action="interact" aria-label="Interactuar">E</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-customize">
+    <h2 class="screen-title">ðŸŽ¨ PERSONALIZAR PERSONAJE</h2>
+    <p class="modal-hint" id="customizationHint">Selecciona un sprite de <strong>player.customize</strong>. Las skins son estÃ©ticas; las armaduras equipadas sÃ­ modifican las estadÃ­sticas.</p>
+    <div id="coopCharacterControls" class="coop-character-controls is-hidden">
+      <button class="btn" id="btn-select-p1" type="button">P1: elegir</button>
+      <button class="btn" id="btn-select-p2" type="button">P2: elegir</button>
+      <button class="btn gold" id="btn-start-coop-selected" type="button">â–¶ Iniciar cooperativo</button>
+    </div>
+    <div class="customization-preview">
+      <div class="character-selector">
+        <button class="skin-arrow character-arrow" id="characterPrev" type="button" aria-label="Personaje anterior">â€¹</button>
+        <div>
+          <canvas id="customizationPreview" width="128" height="128"></canvas>
+          <div id="customizationSelected" class="customization-selected"></div>
+        </div>
+        <button class="skin-arrow character-arrow" id="characterNext" type="button" aria-label="Personaje siguiente">â€º</button>
+      </div>
+    </div>
+    <div class="customization-level-panel">
+      <div><strong>NIVEL <span id="customizationRoleLevel">1</span>/50</strong><span id="customizationRoleExp">0 / 100 EXP</span></div>
+      <i><em id="customizationRoleExpFill"></em></i>
+      <small>PrÃ³ximo nivel: <span id="customizationNextLevel">100 EXP restantes</span></small>
+    </div>
+    <h3 class="sub-title">EQUIPAMIENTO Â· CASCOS Â· CHAQUETAS Â· PANTALONES</h3>
+    <div id="customizationArmorGrid" class="armor-grid"></div>
+    <div id="customizationGrid" class="customization-grid is-hidden"></div>
+    <button class="btn" id="btn-customize-back">â† Volver (B)</button>
+  </div>
+
+  <!-- ============ INVENTARIO MODAL ============ -->
+  <div class="overlay" id="screen-inventory-modal">
+    <h2 class="screen-title">ðŸŽ’ INVENTARIO DE RUN</h2>
+    <div class="inv-modal-stats">
+      <div>â—† Monedas: <strong id="invModalCoins">0</strong></div>
+      <div>ðŸ“¦ Items: <strong id="invModalItemsCount">0</strong></div>
+      <div>â­ Nivel: <strong id="invModalLevel">1</strong></div>
+      <div>âš” Jefe: <strong id="invModalBoss">â€”</strong></div>
+    </div>
+    <div class="inv-modal-challenge" id="invModalChallenge"></div>
+    <h3 class="sub-title">Sinergias activas</h3>
+    <div id="invModalSynergies" class="synergy-list"></div>
+    <h3 class="sub-title">Items equipados</h3>
+    <div id="invModalItems" class="inv-modal-grid"></div>
+    <h3 class="sub-title">Consumibles</h3>
+    <div id="invModalConsumables" class="inv-modal-grid"></div>
+    <button class="btn" id="btn-inv-modal-close">âœ• Cerrar (B)</button>
+  </div>
+
+  <div class="overlay armory-screen" id="screen-armory">
+    <div class="armory-layout">
+      <aside class="armory-nav">
+        <div class="armory-nav-label">NAVEGACIÃ“N</div>
+        <button class="armory-tab active" type="button">â™œ <span>SALA DE<br>COLECCIÃ“N</span></button>
+        <button class="armory-tab" id="btn-armory-skin" type="button">â™™ <span>PERSONALIZAR<br>SKIN</span></button>
+        <section class="armory-side-stats">
+          <div class="armory-section-heading"><h3>EFECTO DEL COMBO</h3><span id="armoryComboHint"></span></div>
+          <div id="armoryStatBars" class="armory-stat-bars"></div>
+          <div class="armory-side-upgrade">
+            <span>MEJORA DEL ARMA</span>
+            <strong id="armoryUpgradeLevel">NIVEL 1/50</strong>
+            <div class="upgrade-progress"><i></i></div>
+            <p id="armoryWeaponUpgrade">Selecciona un arma.</p>
+            <button class="btn small" id="btn-upgrade-selected" type="button">MEJORAR</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="armory-main">
+        <header class="armory-header">
+          <h2>ARMERÃA Y HABILIDADES</h2>
+          <p>ARSENAL TÃCTICO // CONFIGURACIÃ“N DE COMBATE</p>
+        </header>
+        <section class="armory-roles">
+          <div class="armory-section-heading"><h3>PERSONAJES / ROLES</h3><span>SELECCIONA UN PERFIL</span></div>
+          <div id="armoryRoleGrid" class="armory-role-grid"></div>
+        </section>
+        <section class="armory-loadout">
+          <div class="armory-section-heading"><h3>COMBO DE ARMAS</h3><span id="armoryComboLabel">PRINCIPAL + SECUNDARIA</span></div>
+          <div class="loadout-slots">
+            <button class="loadout-slot selected" type="button" data-weapon-slot="primary"><small>ARMA PRINCIPAL</small><strong id="primaryWeaponName">VIGILANTE</strong></button>
+            <button class="loadout-slot" type="button" data-weapon-slot="secondary"><small>ARMA SECUNDARIA</small><strong id="secondaryWeaponName">CENTINELA</strong></button>
+          </div>
+          <div id="armoryFilterBar" class="armory-filter-bar">
+            <button type="button" data-armory-filter="PISTOLAS">PISTOLAS</button>
+            <button type="button" data-armory-filter="RIFLES">RIFLES</button>
+            <button type="button" data-armory-filter="snipers">FRANCOTIRADORES</button>
+            <button type="button" data-armory-filter="ESCOPETAS">ESCOPETAS</button>
+            <button type="button" data-armory-filter="CUERPO A CUERPO">CUERPO A CUERPO</button>
+            <button type="button" data-armory-filter="FALTANTES">FALTANTES</button>
+          </div>
+          <div id="armoryWeaponGrid" class="armory-weapon-grid"></div>
+        </section>
+      </main>
+
+      <aside class="armory-character">
+        <h3>PERSONALIZAR SKIN</h3><p>Las skins son estÃ©ticas; las armaduras equipadas modifican las estadÃ­sticas.</p>
+        <div class="character-silhouette">
+          <canvas id="armorySkinPreview" width="180" height="220" aria-label="Vista previa de la skin personalizada"></canvas>
+        </div>
+        <strong id="armorySkinPart">CAMISA</strong>
+        <div class="skin-options"><button type="button" data-skin-part="shirt">CAMISA</button><button type="button" data-skin-part="pants">PANTALÃ“N</button><button type="button" data-skin-part="helmet">CASCO</button></div>
+        <div class="skin-arrows"><button type="button" id="skinPrev">â€¹</button><button type="button" id="skinNext">â€º</button></div>
+      </aside>
+    </div>
+    <div class="armory-actions">
+      <button class="btn danger" id="btn-armory-back">â† Volver</button>
+      <button class="armory-equip" id="btn-armory-equip" type="button">EQUIPAR</button>
+    </div>
+  </div>
+
+  <div class="overlay role-progress-screen" id="screen-role-progress">
+    <h2 class="screen-title">ðŸ“ˆ PROGRESO DE ROL</h2>
+    <p class="modal-hint">Sube cada rol hasta el nivel 50 para desbloquear armas y habilidades.</p>
+    <div id="roleProgressList" class="role-progress-list"></div>
+    <button class="btn danger" id="btn-role-progress-back">â† Volver</button>
+  </div>
+
+  <div class="overlay active" id="screen-menu">
+    <button class="btn menu-btn" id="btn-play">â–¶ Jugar</button>
+    <button class="btn menu-btn gold" id="btn-survival-menu">âš” Modo Supervivencia</button>
+    <button class="btn menu-btn" id="btn-collection-menu">ðŸ† Sala de colecciÃ³n</button>
+    <button class="btn menu-btn" id="btn-inv-meta-menu">ðŸŽ’ Inventario meta</button>
+    <button class="btn menu-btn" id="btn-options">âš™ Opciones</button>
+    <button class="btn menu-btn" id="btn-stats">ðŸ“Š EstadÃ­sticas</button>
+    <button class="btn menu-btn gold" id="btn-achievements">ðŸ† Logros</button>
+  </div>
+
+  <div class="overlay" id="screen-lobby">
+    <h2 class="screen-title" id="lobby-title">LOBBY</h2>
+    <div class="lobby-stats" id="lobby-stats">
+      <div>â—† <span id="lobbyCoins">0</span></div>
+      <div>âœ¦ <span id="lobbyGems">0</span></div>
+      <div>ðŸ† Piso <span id="lobbyBest">0</span></div>
+    </div>
+    <div class="lobby-actions">
+    <button class="btn lobby-action" id="btn-new-run">â–¶ Iniciar Run</button>
+    <button class="btn coop-btn lobby-action" id="btn-coop-run">â„â„ Cooperativo local (2 jugadores)</button>
+    <button class="btn gold lobby-action" id="btn-survival">âš” Modo Supervivencia</button>
+    <button class="btn gold lobby-action" id="btn-endless" disabled>âˆž Endless (Bloqueado)</button>
+    <button class="btn lobby-action" id="btn-shop-perm">ðŸ›’ Tienda Permanente</button>
+    <button class="btn lobby-action" id="btn-inv-meta">ðŸŽ’ Inventario Meta</button>
+    <button class="btn lobby-action" id="btn-customize">ðŸŽ¨ Personalizar personaje</button>
+    <button class="btn lobby-action" id="btn-skin-lobby">â™™ Personalizar skin</button>
+    <button class="btn gold lobby-action" id="btn-armory">âš” ArmerÃ­a y habilidades</button>
+    <button class="btn gold lobby-action" id="btn-collection-lobby">ðŸ† Sala de colecciÃ³n</button>
+    <button class="btn lobby-action" id="btn-achievements-lobby">ðŸ† Logros</button>
+    <button class="btn lobby-action" id="btn-options-lobby">âš™ Opciones</button>
+    <button class="btn danger lobby-action" id="btn-back-menu">â† MenÃº</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-options">
+    <h2 class="screen-title">âš™ OPCIONES</h2>
+    <div class="settings-sections">
+      <details class="settings-section" open>
+        <summary>ðŸ”Š Sonido</summary>
+        <div class="options-panel">
+          <div class="option-row">
+            <label>Volumen: <span id="volVal">70</span>%</label>
+            <input type="range" id="optVolume" min="0" max="100" value="70">
+          </div>
+          <div class="option-row">
+            <label>MÃºsica de ambiente</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="optMusicOn" data-toggle="music" data-value="on">ON</button>
+              <button class="toggle-btn" id="optMusicOff" data-toggle="music" data-value="off">OFF</button>
+            </div>
+          </div>
+          <div class="option-row">
+            <label>Efectos: <span id="sfxVal">80</span>%</label>
+            <input type="range" id="optSfx" min="0" max="100" value="80">
+          </div>
+        </div>
+      </details>
+      <details class="settings-section" open>
+        <summary>ðŸŽ® Juego</summary>
+        <div class="options-panel">
+          <div class="option-row">
+            <label>Mostrar minimapa</label>
+            <div class="toggle-group">
+              <button class="toggle-btn" id="optMinimapOn" data-toggle="minimap" data-value="on">ON</button>
+              <button class="toggle-btn" id="optMinimapOff" data-toggle="minimap" data-value="off">OFF</button>
+            </div>
+          </div>
+          <div class="option-row">
+            <label>Dificultad</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" data-diff="normal">Normal</button>
+              <button class="toggle-btn" data-diff="hard">DifÃ­cil</button>
+              <button class="toggle-btn" data-diff="insane">Insano</button>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details class="settings-section">
+        <summary>âŒ¨ Controles de teclado</summary>
+        <div id="keybindList" class="keybind-list"></div>
+        <div class="settings-section-actions">
+          <button class="btn small" id="btn-reset-keys">â†» Restaurar teclas</button>
+        </div>
+      </details>
+      <details class="settings-section">
+        <summary>ðŸŽ® Mando / Gamepad</summary>
+        <p class="pad-status" id="gamepadStatus">ðŸ”Œ Mando no detectado. ConÃ©ctalo por USB/Bluetooth, pulsa un botÃ³n con la pestaÃ±a activa y, si no aparece, recarga la pÃ¡gina.</p>
+        <div id="gamepadBindList" class="keybind-list"></div>
+        <div class="settings-section-actions">
+          <button class="btn small" id="btn-reset-pad">â†» Restaurar mando</button>
+        </div>
+      </details>
+      <details class="settings-section">
+        <summary>ðŸ›  Interfaz y datos</summary>
+        <div class="settings-section-actions">
+          <button class="btn small" id="btn-hud-options">ðŸŽ› Personalizar HUD</button>
+          <button class="btn gold" id="btn-download-apk">ðŸ“± Descargar APK</button>
+          <button class="btn danger" id="btn-reset-save">ðŸ—‘ Borrar progreso</button>
+        </div>
+      </details>
+    </div>
+    <div class="options-footer">
+      <button class="btn" id="btn-options-back">â† Volver (B)</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-hud">
+    <h2 class="screen-title">ðŸŽ› PERSONALIZAR HUD</h2>
+    <p class="modal-hint">Ajusta el HUD para que no tape la acciÃ³n dentro de las salas. Se guarda al instante.</p>
+    <div class="hud-preset-row">
+      <button class="btn small" type="button" data-hud-preset="full">ðŸ–¥ Completo</button>
+      <button class="btn small" type="button" data-hud-preset="compact">ðŸ—œ Compacto</button>
+      <button class="btn small" type="button" data-hud-preset="immersive">ðŸŒ« Inmersivo</button>
+    </div>
+    <div class="options-panel">
+      <div class="option-row">
+        <label>TamaÃ±o del HUD: <span id="hudScaleVal">100</span>%</label>
+        <input type="range" id="hudScale" min="60" max="120" step="5" value="100">
+      </div>
+      <div class="option-row">
+        <label>Opacidad: <span id="hudOpacityVal">100</span>%</label>
+        <input type="range" id="hudOpacity" min="30" max="100" step="5" value="100">
+      </div>
+      <div class="option-row">
+        <label>Auto-ocultar cuando no hay combate</label>
+        <div class="toggle-group">
+          <button class="toggle-btn" type="button" data-hud-autohide="on">ON</button>
+          <button class="toggle-btn" type="button" data-hud-autohide="off">OFF</button>
+        </div>
+      </div>
+      <div class="option-row">
+        <label>Retardo: <span id="hudDelayVal">6</span> s</label>
+        <input type="range" id="hudDelay" min="2" max="12" step="1" value="6">
+      </div>
+    </div>
+    <div class="mobile-hud-editor">
+      <p class="modal-hint">En el celular, activa el editor y arrastra cada elemento como en un shooter. Se guarda por separado para vertical y horizontal.</p>
+      <div class="mobile-hud-editor-controls">
+        <button class="btn small" id="btn-mobile-hud-edit" type="button">âœ‹ Editar HUD mÃ³vil</button>
+        <label class="mobile-hud-size">TamaÃ±o: <span id="mobileHudSizeVal">100</span>%
+          <input type="range" id="mobileHudSize" min="60" max="150" value="100">
+        </label>
+      </div>
+    </div>
+    <h3 class="sub-title">Elementos visibles</h3>
+    <div id="hudElementToggles" class="hud-toggle-grid"></div>
+    <div class="options-footer">
+      <button class="btn small" id="btn-hud-reset">â†» Restaurar HUD</button>
+      <button class="btn" id="btn-hud-back">â† Volver (B)</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-stats">
+    <h2 class="screen-title">ðŸ“Š ESTADÃSTICAS</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+    <button class="btn" id="btn-stats-back">â† Volver (B)</button>
+  </div>
+
+  <div class="overlay" id="screen-achievements">
+    <h2 class="screen-title">ðŸ† LOGROS</h2>
+    <div class="ach-summary">
+      <span>Desbloqueados: <strong id="achCount">0</strong> / <strong id="achTotal">0</strong></span>
+      <span>Progreso global: <strong id="achPercent">0%</strong></span>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+    <button class="btn" id="btn-ach-back">â† Volver (B)</button>
+  </div>
+
+  <div class="overlay" id="screen-shop-perm">
+    <div class="ice-shop-shell">
+      <header class="ice-shop-header">
+        <div>
+          <span class="ice-shop-kicker">MERCADO PERMANENTE Â· ICE RUN</span>
+          <h2 class="screen-title">â„ TIENDA DE HIELO</h2>
+        </div>
+        <div class="ice-shop-balance">â—† <strong id="permShopCoins">0</strong><small>MONEDAS META</small></div>
+        <button class="btn small ice-shop-back" id="btn-perm-back" type="button">â† VOLVER</button>
+      </header>
+      <nav class="ice-shop-tabs" aria-label="CategorÃ­as de tienda">
+        <button class="ice-shop-tab active" type="button" data-shop-category="all">âœ¦ TODO</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="weapons">âš” ARMAS</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="armor">ðŸ›¡ ARMADURAS</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="boosts">âœš MEJORAS</button>
+      </nav>
+      <div class="ice-shop-toolbar">
+        <div class="ice-shop-subtabs" aria-label="SubcategorÃ­as">
+          <button type="button" class="active" data-shop-subcategory="all">TODAS</button>
+          <button type="button" data-shop-subcategory="PISTOLAS">PISTOLAS</button>
+          <button type="button" data-shop-subcategory="RIFLES">RIFLES</button>
+          <button type="button" data-shop-subcategory="FRANCOTIRADORES">FRANCOTIRADORES</button>
+          <button type="button" data-shop-subcategory="ESCOPETAS">ESCOPETAS</button>
+          <button type="button" data-shop-subcategory="CUERPO A CUERPO">CUERPO A CUERPO</button>
+          <button type="button" data-shop-subcategory="PANTALONES">PANTALONES</button>
+          <button type="button" data-shop-subcategory="CHAQUETAS">CHAQUETAS</button>
+          <button type="button" data-shop-subcategory="CASCOS">CASCOS</button>
+        </div>
+        <label class="ice-shop-sort">ORDENAR
+          <select id="permShopSort">
+            <option value="featured">RECOMENDADOS</option>
+            <option value="price-asc">PRECIO: MENOR A MAYOR</option>
+            <option value="price-desc">PRECIO: MAYOR A MENOR</option>
+            <option value="rarity">RAREZA</option>
+            <option value="level">NIVEL REQUERIDO</option>
+          </select>
+        </label>
+      </div>
+      <main class="ice-shop-content">
+        <section class="ice-shop-catalog">
+          <div class="ice-shop-result-line"><span id="permShopResult">CATÃLOGO</span><button type="button" id="permShopMissing">MOSTRAR FALTANTES</button></div>
+          <div class="ice-shop-grid" id="permShopGrid"></div>
+        </section>
+        <aside class="ice-shop-preview" id="permShopPreview">
+          <div class="ice-preview-art" id="permShopPreviewIcon">â„</div>
+          <span class="ice-shop-kicker" id="permShopPreviewType">SELECCIONA UN OBJETO</span>
+          <h3 id="permShopPreviewName">CatÃ¡logo de hielo</h3>
+          <p id="permShopPreviewDesc">Selecciona una tarjeta para consultar sus estadÃ­sticas y requisitos.</p>
+          <div class="ice-preview-stats" id="permShopPreviewStats"></div>
+          <button class="btn ice-preview-action" id="permShopPreviewAction" type="button" disabled>SELECCIONA UN OBJETO</button>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-inv-meta">
+    <h2 class="screen-title">ðŸŽ’ INVENTARIO META</h2>
+    <div class="meta-global-progress">
+      <div><span>PROGRESO GLOBAL DEL JUEGO</span><strong id="metaGlobalPercent">0%</strong></div>
+      <i><em id="metaGlobalFill"></em></i>
+    </div>
+    <p class="modal-hint">Consulta tus desbloqueos permanentes y progreso general. Cada recuadro es seleccionable.</p>
+    <div class="stats-grid" id="invMetaGrid"></div>
+    <button class="btn" id="btn-inv-back">â† Volver (B)</button>
+  </div>
+
+  <div class="overlay" id="screen-shop">
+    <h2 class="screen-title">ðŸª MERCADILLO DEL PISO <span id="shopFloor">1</span></h2>
+    <p class="modal-hint">
+      Bienes perecederos y reliquias. Los consumibles se acumulan (mÃ¡x. por tipo).
+    </p>
+    <div class="shop-grid" id="shopGrid"></div>
+    <div class="shop-footer">
+      <span>â—† <strong id="shopCoins">0</strong></span>
+      <button class="btn small" id="btn-shop-close">âœ• Salir (B)</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-chest">
+    <h2 class="screen-title">ðŸ“¦ COFRE</h2>
+    <p class="modal-hint">Elige un item para esta run.</p>
+    <div class="shop-grid" id="chestGrid"></div>
+  </div>
+
+  <div class="overlay" id="screen-upgrade">
+    <h2 class="screen-title">ðŸŽ° GACHA</h2>
+    <p class="modal-hint">Mejoras aleatorias para esta run.</p>
+    <div class="shop-grid" id="upgradeGrid"></div>
+  </div>
+
+  <div class="overlay" id="screen-levelup">
+    <div class="levelup-header">
+      <div class="levelup-title" id="levelupTitle">NIVEL 2</div>
+      <div class="levelup-sub" id="levelupSub">Elige una mejora</div>
+    </div>
+    <div class="levelup-grid" id="levelupGrid"></div>
+    <div class="levelup-hint">Navega con stick/D-pad Â· A para elegir Â· B para auto-elegir</div>
+  </div>
+
+  <div class="overlay" id="screen-pause">
+    <h2 class="screen-title">PAUSA</h2>
+    <button class="btn" id="btn-resume">â–¶ Continuar</button>
+    <button class="btn" id="btn-options-pause">âš™ Opciones</button>
+    <button class="btn" id="btn-hud-pause">ðŸŽ› Personalizar HUD</button>
+    <button class="btn danger" id="btn-abandon">âœ• Abandonar Run</button>
+  </div>
+
+  <div class="overlay" id="screen-gameover">
+    <h2 class="screen-title" id="goTitle">ðŸ’€ DERROTA</h2>
+    <div class="result-info" id="goInfo"></div>
+    <button class="btn" id="btn-go-lobby">ðŸ  Volver al Lobby</button>
+    <button class="btn gold" id="btn-go-retry">â†» Reintentar</button>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/game-data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/customization.js"></script>
+<script src="js/audio-input.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/player.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</html>
+
+

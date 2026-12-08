@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEST ULTRA SIMPLE</title>
+    <style>
+        body { margin: 20px; font-family: Arial; }
+        button { 
+            padding: 20px; 
+            margin: 10px; 
+            font-size: 20px; 
+            background: blue; 
+            color: white; 
+            border: none;
+            cursor: pointer;
+        }
+        .log { 
+            background: black; 
+            color: lime; 
+            padding: 10px; 
+            margin: 10px; 
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>TEST ULTRA SIMPLE</h1>
+    
+    <div>
+        <button id="test1">BOTÓN TEST 1</button>
+        <button id="test2">BOTÓN TEST 2</button>
+        <button onclick="window.location.href='html/index.html'">IR AL JUEGO</button>
+    </div>
+    
+    <div class="log" id="log"></div>
+    
+    <script>
+        // Capturar logs
+        const logDiv = document.getElementById('log');
+        console.log = function(...args) {
+            logDiv.innerHTML += args.join(' ') + '<br>';
+            logDiv.scrollTop = logDiv.scrollHeight;
+        };
+        
+        // Test básico
+        document.getElementById('test1').addEventListener('click', function() {
+            console.log('✅ TEST1 funciona');
+            this.style.background = 'green';
+        });
+        
+        document.getElementById('test2').addEventListener('click', function() {
+            console.log('✅ TEST2 funciona');
+            this.style.background = 'green';
+        });
+        
+        console.log('Página cargada. Si los botones de arriba funcionan, el problema está en el juego.');
+    </script>
+</body>
+</html>
