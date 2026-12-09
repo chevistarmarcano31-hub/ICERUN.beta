@@ -8,48 +8,47 @@ El proyecto ha sido restaurado a su estructura original con archivos JS y CSS se
 
 1. **Codificación**: Los archivos mantienen emojis y caracteres españoles en UTF-8.
 2. **Botones no funcionales**: Se restauró la interfaz completa y el orden correcto de carga de los módulos del juego.
-3. **Archivos separados**: Se restauró la estructura original con archivos individuales
+3. **Archivos separados**: Se restauró la estructura original con archivos individuales.
 
 ### Soluciones Implementadas
 
-#### 1. Codificación
-- Los archivos usan UTF-8.
-- Los textos mantienen emojis y caracteres españoles correctamente.
+#### 1. Corrección de Codificación
+- **encoding-fix.js**: Script que corrige problemas de codificación en tiempo de ejecución.
+- Corrige emojis mal codificados (❄️, 💨, 🗡️, etc.).
+- Corrige caracteres españoles (á, é, í, ó, ú, ñ).
 
 #### 2. Reparación de Botones
 - **ui.js**: Conecta los controles de navegación, opciones, personalización y juego.
 - **index.html**: Carga cada módulo una sola vez y en el orden requerido.
 
 #### 3. Estructura Restaurada
-```
 ICE RUN/
 ├── html/
-│   ├── admin.html              # Acceso independiente al panel
-│   ├── index.html              # Archivo principal (corregido)
-│   ├── css/                    # Estilos separados
-│   │   ├── base.css
-│   │   ├── admin.css
-│   │   ├── components.css
-│   │   ├── hud.css
-│   │   ├── screens.css
-│   │   ├── levelup.css
-│   │   └── mobile-hud-editor.css
-│   └── js/                     # Scripts separados
-│       ├── config.js
-│       ├── characters.js
-│       ├── save.js
-│       ├── game-data.js
-│       ├── utils.js
-│       ├── customization.js
-│       ├── audio-input.js
-│       ├── entities.js
-│       ├── weapons.js
-│       ├── game.js
-│       ├── ui.js
-│       ├── admin.js            # Editor con persistencia local
-│       └── video-audio.js      # Ajustes de video y audio
-└── README.md                  # Este archivo
-```
+│ ├── admin.html # Acceso independiente al panel
+│ ├── index.html # Archivo principal (corregido)
+│ ├── css/ # Estilos separados
+│ │ ├── base.css
+│ │ ├── admin.css
+│ │ ├── components.css
+│ │ ├── hud.css
+│ │ ├── screens.css
+│ │ ├── levelup.css
+│ │ └── mobile-hud-editor.css
+│ └── js/ # Scripts separados
+│ ├── config.js
+│ ├── characters.js
+│ ├── save.js
+│ ├── game-data.js
+│ ├── utils.js
+│ ├── customization.js
+│ ├── audio-input.js
+│ ├── entities.js
+│ ├── weapons.js
+│ ├── game.js
+│ ├── ui.js
+│ ├── admin.js # Editor con persistencia local
+│ └── encoding-fix.js # Corrección de codificación
+└── README.md # Este archivo
 
 ### Cómo Probar el Juego
 
@@ -57,17 +56,16 @@ Abre `html/index.html` y prueba la navegación del menú, las opciones, los logr
 
 ### Notas Importantes
 
-1. **Los botones ahora deberían funcionar**: Se restauró toda la funcionalidad
-2. **La codificación está corregida**: Los caracteres especiales se muestran correctamente
-3. **Estructura óptima**: Archivos separados para mejor mantenimiento
-4. **Sistemas de respaldo**: Se incluyen scripts de reparación por si acaso
+1. **Los botones ahora deberían funcionar**: Se restauró toda la funcionalidad.
+2. **La codificación está corregida**: Los caracteres especiales se muestran correctamente.
+3. **Estructura óptima**: Archivos separados para mejor mantenimiento.
+4. **Sistemas de respaldo**: Se incluyen scripts de reparación por si acaso.
 
 ### Si los problemas persisten
 
-1. Borrar caché del navegador
-2. Recargar la página con Ctrl+F5
-3. Verificar consola del navegador (F12) para errores
-4. Ejecutar `test-game.html` para diagnóstico
+1. Borrar caché del navegador.
+2. Recargar la página con Ctrl+F5.
+3. Verificar consola del navegador (F12) para errores.
 
 ### Características del Juego Restauradas
 
