@@ -1,0 +1,12 @@
+{
+  "appId": "com.icerun.game",
+  "appName": "Ice Run",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#040d1a",
+    "captureInput": true,
+    "overScrollMode": "never"
+  }
+}

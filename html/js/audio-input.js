@@ -3,6 +3,7 @@ const Audio2 = {
   music: null,
   musicTrack: 0,
   musicEnabled: true,
+  sfxEnabled: true,
   musicTracks: [
     'audio/audio/musica-de-fondo-1.mp3',
     'audio/audio/musica-de-fondo-2.mp3',
@@ -34,7 +35,9 @@ const Audio2 = {
         this.playMusic();
       });
     }
-    this.music.volume = this.musicEnabled ? (save.options.volume / 100) * 0.35 : 0;
+    const master = (save.options.audio?.master ?? save.options.volume ?? 70) / 100;
+    const music = (save.options.audio?.music ?? 100) / 100;
+    this.music.volume = this.musicEnabled ? master * music * 0.35 : 0;
     if (this.musicEnabled && this.music.dataset.track !== String(this.musicTrack)) {
       if (this.music.dataset.unavailable === 'true') return;
       this.music.src = this.musicTracks[this.musicTrack];
@@ -57,23 +60,34 @@ const Audio2 = {
       this.startMusic();
       return;
     }
-    this.music.volume = enabled ? (save.options.volume / 100) * 0.35 : 0;
+    const master = (save.options.audio?.master ?? save.options.volume ?? 70) / 100;
+    const music = (save.options.audio?.music ?? 100) / 100;
+    this.music.volume = enabled ? master * music * 0.35 : 0;
     if (enabled) {
       this.startMusic();
     } else {
       this.music.pause();
     }
   },
+  setSfxEnabled(enabled) {
+    this.sfxEnabled = enabled;
+  },
   updateMusicVolume() {
-    if (this.music) this.music.volume = this.musicEnabled ? (save.options.volume / 100) * 0.35 : 0;
+    if (this.music) {
+      const master = (save.options.audio?.master ?? save.options.volume ?? 70) / 100;
+      const music = (save.options.audio?.music ?? 100) / 100;
+      this.music.volume = this.musicEnabled ? master * music * 0.35 : 0;
+    }
   },
   beep(freq=600, dur=0.05, vol=0.15, type='square') {
-    if (!this.ctx) return;
+    if (!this.ctx || (save.options.audio?.sfxEnabled === false) || this.sfxEnabled === false) return;
     const o = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     o.type = type;
     o.frequency.value = freq;
-    const v = (save.options.sfx/100) * vol * (save.options.volume/100);
+    const master = (save.options.audio?.master ?? save.options.volume ?? 70) / 100;
+    const sfx = (save.options.audio?.sfx ?? save.options.sfx ?? 80) / 100;
+    const v = sfx * vol * master;
     g.gain.setValueAtTime(v, this.ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
     o.connect(g); g.connect(this.ctx.destination);

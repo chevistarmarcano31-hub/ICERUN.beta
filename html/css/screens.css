@@ -234,6 +234,16 @@
 .lobby-layout-toolbar button { cursor: pointer; }
 
 /* Opciones */
+.option-select {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  border-radius: 6px;
+  color: var(--ice-frost);
+  background: rgba(4, 13, 26, 0.96);
+  font: 12px 'Courier New', monospace;
+}
 .settings-sections {
   width: min(820px, 100%);
   display: grid;

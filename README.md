@@ -6,16 +6,15 @@ El proyecto ha sido restaurado a su estructura original con archivos JS y CSS se
 
 ### Problemas Resueltos
 
-1. **Problemas de codificación**: Los caracteres especiales (emojis, acentos) aparecían como "â„ï¸" en lugar de "❄️"
+1. **Codificación**: Los archivos mantienen emojis y caracteres españoles en UTF-8.
 2. **Botones no funcionales**: Se restauró la interfaz completa y el orden correcto de carga de los módulos del juego.
 3. **Archivos separados**: Se restauró la estructura original con archivos individuales
 
 ### Soluciones Implementadas
 
-#### 1. Corrección de Codificación
-- **encoding-fix.js**: Script que corrige problemas de codificación en tiempo de ejecución
-- Corrige emojis mal codificados (❄️, 💨, 🗡️, etc.)
-- Corrige caracteres españoles (á, é, í, ó, ú, ñ)
+#### 1. Codificación
+- Los archivos usan UTF-8.
+- Los textos mantienen emojis y caracteres españoles correctamente.
 
 #### 2. Reparación de Botones
 - **ui.js**: Conecta los controles de navegación, opciones, personalización y juego.
@@ -48,7 +47,7 @@ ICE RUN/
 │       ├── game.js
 │       ├── ui.js
 │       ├── admin.js            # Editor con persistencia local
-│       └── encoding-fix.js     # Corrección de codificación
+│       └── video-audio.js      # Ajustes de video y audio
 └── README.md                  # Este archivo
 ```
 

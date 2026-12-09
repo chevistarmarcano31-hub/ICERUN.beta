@@ -28,6 +28,26 @@ const Save = {
         volume: 70,
         sfx: 80,
         music: true,
+        // ===== MOD: save.js =====
+        // Migración de ajustes de video y audio sin perder el guardado existente.
+        video: {
+          resolution: 'high',
+          quality: 'high',
+          fullscreen: false,
+          aspect: 'fit',
+          fps: '60',
+          hudScale: 1,
+          hudOpacity: 1,
+          autoMobileHud: true,
+          touchSize: 100,
+        },
+        audio: {
+          master: 70,
+          music: 100,
+          musicEnabled: true,
+          sfx: 80,
+          sfxEnabled: true,
+        },
         minimap: true,
         difficulty: 'normal',
         hud: {
@@ -135,9 +155,24 @@ const Save = {
     }
 
     const options = stored.options || {};
+    const legacyAudio = {
+      master: options.volume ?? defaults.options.volume,
+      music: options.audio?.music ?? 100,
+      musicEnabled: options.audio?.musicEnabled ?? options.music !== false,
+      sfx: options.sfx ?? defaults.options.sfx,
+      sfxEnabled: options.audio?.sfxEnabled !== false,
+    };
     merged.options = {
       ...defaults.options,
       ...options,
+      video: {
+        ...defaults.options.video,
+        ...(options.video || {}),
+      },
+      audio: {
+        ...legacyAudio,
+        ...(options.audio || {}),
+      },
       hud: {
         ...defaults.options.hud,
         ...options.hud,
@@ -164,6 +199,10 @@ const Save = {
       roleProgress: { ...defaults.customization.roleProgress, ...customization.roleProgress },
       skinParts: { ...defaults.customization.skinParts, ...customization.skinParts },
     };
+
+    merged.options.volume = merged.options.audio.master;
+    merged.options.sfx = merged.options.audio.sfx;
+    merged.options.music = merged.options.audio.musicEnabled;
 
     return merged;
   },
