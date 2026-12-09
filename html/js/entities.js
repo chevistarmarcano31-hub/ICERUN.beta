@@ -36,6 +36,8 @@ class Player {
     this.dashVy = 0;
     this.blockCooldownUntil = 0;
     this.blockActiveUntil = 0;
+    this.characterAbilityCooldownUntil = 0;
+    this.slowUntil = 0;
     this.autoTarget = null;
     this.downed = false;
 
@@ -77,7 +79,7 @@ class Player {
   buildControls() {
     if (this.controlId === 'p2') {
       return { up:'arrowup', down:'arrowdown', left:'arrowleft', right:'arrowright',
-        basic:'j', melee:'k', long:'l', dash:'0', block:'i', interact:'9',
+        basic:'j', melee:'k', long:'l', dash:'0', block:'i', interact:'9', characterAbility:'u',
         consumables:['6','7','8','5'] };
     }
     const kb = save.keybinds;
@@ -85,6 +87,7 @@ class Player {
       up: kb.up, down: kb.down, left: kb.left, right: kb.right,
       basic: kb.basic, melee: kb.melee, long: kb.long,
       dash: kb.dash, block: kb.block || 'f', interact: kb.interact || 'e',
+      characterAbility: kb.characterAbility || 'r',
       consumables: ['1','2','3','4'],
     };
   }
@@ -93,7 +96,7 @@ class Player {
     if (this.controlId === 'p2') return 'p2';
     const kb = save.keybinds;
     return [kb.up, kb.down, kb.left, kb.right, kb.basic, kb.melee,
-      kb.long, kb.dash, kb.block, kb.interact].join('|');
+      kb.long, kb.dash, kb.block, kb.interact, kb.characterAbility].join('|');
   }
 
   // Relee save.keybinds para que el remapeo se aplique al instante,
@@ -126,6 +129,29 @@ class Player {
     Audio2.beep(740, 0.08, 0.12);
     Game.spawnParticles(this.x, this.y, '#7dffff', 12);
     UI.updateAbilityCooldowns();
+    return true;
+  }
+
+  useCharacterAbility(now) {
+    const ability = CharacterSystem.activeAbility(this.spriteId);
+    if (!ability || this.downed || now < this.characterAbilityCooldownUntil) return false;
+    if (ability.id !== 'heal') return false;
+    if (this.hp >= this.maxHp) {
+      UI.toast('Tu HP ya está al máximo', 'gold');
+      return false;
+    }
+
+    const restored = Math.min(
+      this.maxHp - this.hp,
+      Math.max(1, Math.round(this.maxHp * ability.healPercent)),
+    );
+    this.hp += restored;
+    this.characterAbilityCooldownUntil = now + ability.cooldownMs;
+    Game.markCombat();
+    Game.spawnParticles(this.x, this.y, '#ff6b91', 18);
+    Audio2.consume();
+    UI.toast(`${ability.icon} ${ability.name}: +${restored} HP`, 'gold');
+    UI.updateHud();
     return true;
   }
 
@@ -339,6 +365,7 @@ class Player {
     const hasTouchMove = this.controlId === 'p1' && (Math.abs(tx) > 0.08 || Math.abs(ty) > 0.08);
     const hasGamepadMove = Math.abs(gx) > 0.01 || Math.abs(gy) > 0.01;
     const rageMul = (now < this.rageUntil) ? 1.3 : 1.0;
+    const movementSlowMul = this.slowUntil && now < this.slowUntil ? 0.6 : 1;
 
     if (this.isDashing(now)) {
       const s = dt / 1000;
@@ -348,20 +375,20 @@ class Player {
     } else if (hasTouchMove) {
       const mag = Math.min(1, Math.hypot(tx, ty));
       const len = Math.hypot(tx, ty) || 1;
-      const step = this.speed * rageMul * mag * (dt / 16.6);
+      const step = this.speed * rageMul * movementSlowMul * mag * (dt / 16.6);
       this.x += (tx / len) * step;
       this.y += (ty / len) * step;
       Game.clampPlayer(this);
     } else if (hasGamepadMove) {
       const mag = Math.min(1, Math.hypot(gx, gy));
       const len = Math.hypot(gx, gy) || 1;
-      const step = this.speed * rageMul * mag * (dt / 16.6);
+      const step = this.speed * rageMul * movementSlowMul * mag * (dt / 16.6);
       this.x += (gx / len) * step;
       this.y += (gy / len) * step;
       Game.clampPlayer(this);
     } else {
       if (dx && dy) { dx *= 0.707; dy *= 0.707; }
-      const step = this.speed * rageMul * (dt / 16.6);
+      const step = this.speed * rageMul * movementSlowMul * (dt / 16.6);
       this.x += dx * step;
       this.y += dy * step;
       Game.clampPlayer(this);
@@ -408,6 +435,11 @@ class Player {
     }
 
     if (Input.keys[kb.dash] || (this.controlId === 'p1' && Input.touchButtons.dash)) this.tryDash(now);
+    if (Input.consumePress(kb.characterAbility) ||
+        (this.controlId === 'p1' && Input.touchButtons.characterAbility)) {
+      this.useCharacterAbility(now);
+      if (this.controlId === 'p1') Input.touchButtons.characterAbility = false;
+    }
     if (Input.consumePress(kb.block) || (this.controlId === 'p1' && Input.touchButtons.block)) {
       this.tryBlock(now);
       if (this.controlId === 'p1') Input.touchButtons.block = false;
@@ -424,6 +456,7 @@ class Player {
 
     if (this.controlId === 'p1' && Gamepad.connected) {
       const M = Gamepad.MAPPING;
+      if (Gamepad.justPressed(M.characterAbility)) this.useCharacterAbility(now);
       if (Gamepad.justPressed(M.dash)) this.tryDash(now);
       if (Gamepad.justPressed(M.block)) this.tryBlock(now);
       if (Gamepad.justPressed(M.melee)) {
@@ -474,8 +507,9 @@ class Player {
     return nearest;
   }
 
-  takeDamage(amount) {
+  takeDamage(amount, options = {}) {
     if (this.downed) return;
+    if (typeof AdminSystem !== 'undefined' && AdminSystem.isGodMode()) return;
     const now = performance.now();
     if (now < this.invulnUntil) return;
     if (this.isBlocking(now)) {
@@ -495,6 +529,10 @@ class Player {
     let finalAmount = amount * (this._challengeTakenMul || 1);
     const reduced = Math.max(1, finalAmount - this.def);
     this.hp -= reduced;
+    if (options.slowDuration) {
+      const slowBonus = Game.floorChallenge?.apply?.slowBonus || 1;
+      this.slowUntil = Math.max(this.slowUntil, now + options.slowDuration * slowBonus);
+    }
     Game.markCombat();
     this.invulnUntil = now + CFG.PLAYER.invulnTime;
     this.hitFlash = 12;
@@ -538,6 +576,16 @@ class Player {
     const shielded = now < this.shieldUntil;
     const raging = now < this.rageUntil;
     const blocking = this.isBlocking(now);
+
+    if (this.slowUntil && now < this.slowUntil) {
+      ctx.save();
+      ctx.strokeStyle = '#8ce8ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size + 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (blocking) {
       ctx.save();
@@ -653,16 +701,27 @@ class Player {
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.size + 2, 0, Math.PI * 2);
       ctx.stroke();
-      return;
+    } else {
+      ctx.fillStyle = blink ? '#fff'
+        : (dashing ? '#ffd54f'
+        : (this.hitFlash > 0 ? '#ff3d71'
+        : (raging ? '#ff8ab0' : '#00e5ff')));
+      ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#e8fbff';
+      ctx.beginPath(); ctx.arc(this.x, this.y, this.size * 0.5, 0, Math.PI*2); ctx.fill();
     }
 
-    ctx.fillStyle = blink ? '#fff'
-      : (dashing ? '#ffd54f'
-      : (this.hitFlash > 0 ? '#ff3d71'
-      : (raging ? '#ff8ab0' : '#00e5ff')));
-    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#e8fbff';
-    ctx.beginPath(); ctx.arc(this.x, this.y, this.size * 0.5, 0, Math.PI*2); ctx.fill();
+    if (this.activeWeapon && this.activeWeapon.imageSrc) {
+      const wImg = enemySprite({ spriteSrc: this.activeWeapon.imageSrc });
+      if (wImg) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.aimAngle);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(wImg, this.size * 0.35, -10, 26, 20);
+        ctx.restore();
+      }
+    }
   }
 }
 
@@ -674,7 +733,22 @@ class Player {
    CRIATURAS — dibujo vectorial por arquetipo (sin emojis, mismo
    aspecto en cualquier dispositivo).
    ================================================================ */
+const ENEMY_SPRITE_CACHE = new Map();
+
+function enemySprite(def) {
+  if (!def.spriteSrc || typeof Image === 'undefined') return null;
+  let image = ENEMY_SPRITE_CACHE.get(def.spriteSrc);
+  if (!image) {
+    image = new Image();
+    image.decoding = 'async';
+    image.src = def.spriteSrc;
+    ENEMY_SPRITE_CACHE.set(def.spriteSrc, image);
+  }
+  return image.complete && image.naturalWidth > 0 ? image : null;
+}
+
 function creatureArchetype(key) {
+  if (key.includes('slime')) return 'slime';
   if (key.includes('ice_hound')) return 'hound';
   if (key.includes('shard_knight')) return 'knight';
   if (key.includes('rime_brute')) return 'golem';
@@ -708,13 +782,13 @@ function creatureEyes(ctx, s, dy = 0, sep = 0.28, r = 0.13) {
   ctx.fill();
 }
 
-function drawCreature(ctx, enemy, color) {
+function drawCreature(ctx, enemy, color, lift = 0) {
   const s = enemy.size;
   const dark = '#06121f';
   const arch = creatureArchetype(enemy.typeKey);
 
   ctx.save();
-  ctx.translate(enemy.x, enemy.y);
+  ctx.translate(enemy.x, enemy.y - lift);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.fillStyle = color;
@@ -722,6 +796,18 @@ function drawCreature(ctx, enemy, color) {
   ctx.lineWidth = Math.max(1.1, s * 0.13);
 
   switch (arch) {
+    case 'slime': {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.9, s * 0.65);
+      ctx.quadraticCurveTo(-s * 1.05, -s * 0.35, -s * 0.45, -s * 0.62);
+      ctx.quadraticCurveTo(0, -s * 1.05, s * 0.45, -s * 0.62);
+      ctx.quadraticCurveTo(s * 1.05, -s * 0.35, s * 0.9, s * 0.65);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      creatureEyes(ctx, s, -s * 0.12, 0.3, 0.13);
+      ctx.lineWidth = Math.max(1, s * 0.08);
+      ctx.beginPath(); ctx.arc(0, s * 0.25, s * 0.22, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      break;
+    }
     case 'hound': {
       ctx.beginPath();
       ctx.ellipse(0, s * 0.18, s * 0.95, s * 0.5, 0, 0, Math.PI * 2);
@@ -961,13 +1047,15 @@ function drawCreature(ctx, enemy, color) {
 
 /* ===== enemy.js ===== */
 class Enemy {
-  constructor(x, y, typeKey, floor = 1, diffMul = 1) {
+  constructor(x, y, typeKey, floor = 1, diffMul = 1, splitDepth = 0) {
     const def = ENEMY_TYPES[typeKey];
     this.typeKey = typeKey;
     this.def = def;
     this.x = x; this.y = y;
     this.size = def.size;
     this.floor = floor;
+    this.diffMul = diffMul;
+    this.splitDepth = splitDepth;
 
     const floorHpMul    = Math.pow(1.30, floor - 1);
     const floorDmgMul   = Math.pow(1.22, floor - 1);
@@ -989,6 +1077,11 @@ class Enemy {
       this.maxHp = Math.round(baseHp);
     }
     if (chamber && chamber.enemySpeedMul) baseSpeed *= chamber.enemySpeedMul;
+    if (typeof AdminSystem !== 'undefined') {
+      baseSpeed *= AdminSystem.getMod('enemySpeedMul', 1);
+      baseDmg *= AdminSystem.getMod('enemyDmgMul', 1);
+      this.maxHp = Math.max(1, Math.round(this.maxHp * AdminSystem.getMod('enemyHpMul', 1)));
+    }
     this.hp = this.maxHp;
     this.speed = baseSpeed;
     this.damage = baseDmg;
@@ -1006,6 +1099,9 @@ class Enemy {
     this.shootAngle = 0;
     this.attackReadyAt = 0;
     this.attackWindupUntil = 0;
+    this.slimeJumpUntil = 0;
+    this.slimeJumpVx = 0;
+    this.slimeJumpVy = 0;
 
     if (this.isElite && floor >= 4) {
       this.maxHp = Math.round(this.maxHp * (1 + (floor - 3) * 0.10));
@@ -1036,7 +1132,26 @@ class Enemy {
     let nx = this.x;
     let ny = this.y;
 
-    if (this.def.behavior === 'chase') {
+    if (this.def.behavior === 'melee_slime') {
+      if (this.slimeJumpUntil > now) {
+        nx += this.slimeJumpVx * (dt / 16.6);
+        ny += this.slimeJumpVy * (dt / 16.6);
+      } else {
+        if (this.slimeJumpUntil) {
+          this.slimeJumpUntil = 0;
+          this.finishSlimeJump();
+        }
+        if (dist > (this.def.attackRadius || 68) * 0.72) {
+          nx += Math.cos(ang) * step * 0.65;
+          ny += Math.sin(ang) * step * 0.65;
+        } else if (now >= this.attackReadyAt) {
+          this.attackReadyAt = now + (this.def.attackRate || 3000);
+          this.slimeJumpUntil = now + 260;
+          this.slimeJumpVx = Math.cos(ang) * Math.min(5, this.speed * 2.5);
+          this.slimeJumpVy = Math.sin(ang) * Math.min(5, this.speed * 2.5);
+        }
+      }
+    } else if (this.def.behavior === 'chase') {
       nx += Math.cos(ang) * step;
       ny += Math.sin(ang) * step;
     } else if (this.def.behavior.startsWith('melee_') || this.def.behavior === 'melee_spin') {
@@ -1109,6 +1224,43 @@ class Enemy {
     }
     if (this.hitFlash > 0) this.hitFlash--;
   }
+  finishSlimeJump() {
+    Game.spawnParticles(this.x, this.y, this.def.color, 10);
+    for (const player of Game.activePlayers()) {
+      if (!player.downed && Util.dist(this, player) <= (this.def.attackRadius || 68) + player.size) {
+        player.takeDamage(this.damage, { slowDuration: this.def.slowOnHit || 0 });
+      }
+    }
+  }
+
+  split() {
+    const splitOnDeath = this.def.splitOnDeath;
+    if (!splitOnDeath || this.splitDepth >= 2) return;
+    for (let i = 0; i < splitOnDeath.count; i++) {
+      const child = new Enemy(
+        this.x,
+        this.y,
+        this.typeKey,
+        this.floor,
+        this.diffMul,
+        this.splitDepth + 1,
+      );
+      child.maxHp = Math.max(1, Math.round(this.maxHp * splitOnDeath.hpMul));
+      child.hp = child.maxHp;
+      child.size = this.size * splitOnDeath.sizeMul;
+      const angle = (Math.PI * 2 * i) / splitOnDeath.count + Math.random() * 0.2;
+      const distance = this.size + child.size + 2;
+      const x = Util.clamp(this.x + Math.cos(angle) * distance, CFG.WALL + child.size, CFG.W - CFG.WALL - child.size);
+      const y = Util.clamp(this.y + Math.sin(angle) * distance, CFG.WALL + child.size, CFG.H - CFG.WALL - child.size);
+      child.x = x;
+      child.y = y;
+      Game.enemies.push(child);
+      if (Game.currentRoom && !Game.currentRoom.enemies.includes(child)) {
+        Game.currentRoom.enemies.push(child);
+      }
+    }
+  }
+
   fireMeleePulse(ang) {
     const radius = this.def.attackRadius || 80;
     const pulseCount = this.def.pulseCount || 1;
@@ -1179,6 +1331,7 @@ class Enemy {
     });
   }
   takeDamage(amount, crit, options = {}) {
+    if (this.dead) return;
     const now = performance.now();
     const p = Game.nearestPlayer(this.x, this.y);
 
@@ -1206,8 +1359,9 @@ class Enemy {
     if (this.hp <= 0) {
       this.dead = true;
       Game.spawnParticles(this.x, this.y, this.def.color, this.isElite ? 14 : 8);
+      this.split();
       Game.run.kills++;
-      const goldMul = (Game.floorChallenge?.apply?.goldMul) || 1;
+      const goldMul = ((Game.floorChallenge?.apply?.goldMul) || 1) * (typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('goldMul', 1) : 1);
       const gained = Math.round((this.isElite ? 6 : 2) * goldMul);
       Game.run.coins += gained;
       save.totalKills++;
@@ -1224,7 +1378,19 @@ class Enemy {
       : slowed ? '#7dffff'
       : this.def.color;
     if (this.isElite) Fx.drawGlow(ctx, this.x, this.y, this.size + 14, this.def.color, 0.65, this.size);
-    drawCreature(ctx, this, color);
+    const jumpProgress = 1 - (this.slimeJumpUntil - now) / 260;
+    const jumpLift = this.def.behavior === 'melee_slime' && this.slimeJumpUntil > now
+      ? Math.sin(Math.PI * jumpProgress) * 7
+      : 0;
+    const sprite = enemySprite(this.def);
+    if (sprite) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, this.x - this.size, this.y - this.size - jumpLift, this.size * 2, this.size * 2);
+      ctx.restore();
+    } else {
+      drawCreature(ctx, this, color, jumpLift);
+    }
     if (this.hp < this.maxHp) {
       const w = this.size * 2;
       ctx.fillStyle = 'rgba(0,0,0,0.7)';
@@ -1252,11 +1418,13 @@ class Boss {
     this.name = def.name;
     this.icon = def.icon;
     const hpScale = Math.pow(1.18, floor - 1);
-    this.maxHp = Math.round(def.hp * hpScale * (Game.coop ? 1.6 : 1));
+    const adminHpMul = typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('enemyHpMul', 1) : 1;
+    const adminSpeedMul = typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('enemySpeedMul', 1) : 1;
+    this.maxHp = Math.max(1, Math.round(def.hp * hpScale * (Game.coop ? 1.6 : 1) * adminHpMul));
     this.hp = this.maxHp;
     this.x = CFG.W / 2; this.y = 150;
     this.size = 40;
-    this.speed = def.speed;
+    this.speed = def.speed * adminSpeedMul;
     this.atkRate = def.atkRate / Math.min(2.5, Math.pow(1.10, floor - 1));
     this.lastAttack = 0;
     this.nextAttackDelay = Util.rand(600, 1200);
@@ -1353,7 +1521,8 @@ class Boss {
     if (!p) return;
     const aim = Math.atan2(p.y - this.y, p.x - this.x);
     const pat = this.currentPattern;
-    const projDmg = 10 * (1 + (this.floor - 1) * 0.08) * (Game.coop ? 1.6 : 1);
+    const adminDmgMul = typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('enemyDmgMul', 1) : 1;
+    const projDmg = 10 * (1 + (this.floor - 1) * 0.08) * (Game.coop ? 1.6 : 1) * adminDmgMul;
     const spawn = (a, spd, color, homing=false) => {
       Game.projectiles.push({
         x:this.x, y:this.y,
@@ -1439,6 +1608,17 @@ class Boss {
     ctx.fillStyle = aura;
     ctx.beginPath(); ctx.arc(this.x, this.y, 100, 0, Math.PI*2); ctx.fill();
 
+    const sprite = enemySprite(this.def);
+    if (sprite) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = this.hitFlash > 0 ? 0.72 : 1;
+      const side = this.size * 2.2;
+      ctx.drawImage(sprite, this.x - side / 2, this.y - side / 2, side, side);
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.timeAlive * 0.001);
@@ -1516,6 +1696,12 @@ class Room {
 
   spawnEnemies(floorNum, diffMul) {
     this.enemies = [];
+    if (this.type === 'boss') {
+      const x = Util.rand(CFG.WALL + 60, CFG.W - CFG.WALL - 60);
+      const y = Util.rand(CFG.WALL + 60, CFG.H - CFG.WALL - 60);
+      this.enemies.push(new Enemy(x, y, 'slime_congelado', floorNum, diffMul));
+      return;
+    }
     if (this.type !== 'combat' && this.type !== 'challenge') return;
     const baseMin = 3;
     const baseMax = 6;
@@ -1538,7 +1724,7 @@ class Room {
 
     const newMelee = ['frostling','ice_hound','shard_knight','rime_brute','void_reaver'];
     const newRanged = ['frost_archer','crystal_sentinel','dusk_witch','storm_ranger','bone_sniper'];
-    const types = ['melee_basic', 'melee_basic', 'ranged_basic', 'ranged_basic'];
+    const types = ['melee_basic', 'melee_basic', 'ranged_basic', 'ranged_basic', 'slime_verde', 'slime_verde'];
     for (const key of newMelee) {
       types.push(key, key);
       if (spawnFloor >= 3) types.push(`${key}_elite`);
@@ -1566,7 +1752,7 @@ class Room {
     for (let i = 0; i < count; i++) {
       const ex = Util.rand(CFG.WALL + 60, CFG.W - CFG.WALL - 60);
       const ey = Util.rand(CFG.WALL + 60, CFG.H - CFG.WALL - 60);
-      const typeKey = Util.pick(types);
+      const typeKey = i === 0 ? 'slime_congelado' : Util.pick(types);
       this.enemies.push(new Enemy(ex, ey, typeKey, floorNum, diffMul * waveDiffMul));
     }
   }

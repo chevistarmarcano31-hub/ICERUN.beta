@@ -4,9 +4,9 @@ const Audio2 = {
   musicTrack: 0,
   musicEnabled: true,
   musicTracks: [
-    'audio/musica-de-fondo-1.mp3',
-    'audio/musica-de-fondo-2.mp3',
-    'audio/musica-de-fondo-3.mp3',
+    'audio/audio/musica-de-fondo-1.mp3',
+    'audio/audio/musica-de-fondo-2.mp3',
+    'audio/audio/musica-de-fondo-3.mp3',
   ],
   init() {
     if (!this.ctx) {
@@ -25,6 +25,7 @@ const Audio2 = {
       this.music.addEventListener('canplay', () => this.playMusic());
       this.music.addEventListener('error', () => {
         this.music.dataset.unavailable = 'true';
+        console.error('No se pudo cargar la pista de música:', this.music.currentSrc || this.music.src);
       });
       this.music.addEventListener('ended', () => {
         this.musicTrack = (this.musicTrack + 1) % this.musicTracks.length;
@@ -110,6 +111,9 @@ const Input = {
   touchInitialized: false,
   init() {
     window.addEventListener('keydown', e => {
+      const target = e.target;
+      const isEditingField = target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+      if (isEditingField || (typeof AdminPanel !== 'undefined' && AdminPanel.isOpen())) return;
       const k = e.key.toLowerCase();
       if (!this.keys[k]) this.pressed[k] = true;
       this.keys[k] = true;
@@ -239,6 +243,7 @@ const DEFAULT_GAMEPAD_MAPPING = {
   block:      0,  // A / ✕
   pause:      9,  // Start / Options
   inventory:  8,  // Back / Share
+  characterAbility: 4, // LB / L1
   confirm:    0,  // A / ✕
   cancel:     1,  // B / ○
 };
@@ -491,10 +496,10 @@ const Gamepad = {
   getButtonIcon(action) {
     const brand = this._getBrand();
     const map = {
-      xbox: { basic:'🎮', melee:'❎', long:'🟡', dash:'🅱️', block:'🅰️', pause:'☰', inventory:'⧉', confirm:'🅰️', cancel:'🅱️' },
-      ps:   { basic:'🎮', melee:'🟦', long:'🔺', dash:'🔴', block:'✖️', pause:'⏸', inventory:'📋', confirm:'✖️', cancel:'⭕' },
-      switch:{ basic:'🎮', melee:'🟨', long:'🟦', dash:'🅰️', block:'🅱️', pause:'➕', inventory:'➖', confirm:'🅱️', cancel:'🅰️' },
-      '8bitdo': { basic:'🎮', melee:'❎', long:'🟡', dash:'🅱️', block:'🅰️', pause:'➕', inventory:'➖', confirm:'🅰️', cancel:'🅱️' },
+      xbox: { basic:'🎮', melee:'❎', long:'🟡', dash:'🅱️', block:'🅰️', characterAbility:'❤️', pause:'☰', inventory:'⧉', confirm:'🅰️', cancel:'🅱️' },
+      ps:   { basic:'🎮', melee:'🟦', long:'🔺', dash:'🔴', block:'✖️', characterAbility:'❤️', pause:'⏸', inventory:'📋', confirm:'✖️', cancel:'⭕' },
+      switch:{ basic:'🎮', melee:'🟨', long:'🟦', dash:'🅰️', block:'🅱️', characterAbility:'❤️', pause:'➕', inventory:'➖', confirm:'🅱️', cancel:'🅰️' },
+      '8bitdo': { basic:'🎮', melee:'❎', long:'🟡', dash:'🅱️', block:'🅰️', characterAbility:'❤️', pause:'➕', inventory:'➖', confirm:'🅰️', cancel:'🅱️' },
     };
     return (map[brand] || map.xbox)[action] || '🎮';
   },

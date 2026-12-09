@@ -900,6 +900,9 @@ const WeaponSystem = {
 (function bindWeaponInputs() {
   if (typeof window === 'undefined') return;
   const handler = (e) => {
+    const target = e.target;
+    const isEditingField = target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+    if (isEditingField || (typeof AdminPanel !== 'undefined' && AdminPanel.isOpen())) return;
     if (typeof Game === 'undefined' || !Game.battleActive || Game.paused) return;
     const k = (e.key || '').toLowerCase();
     const kb = (typeof save !== 'undefined' && save.keybinds) ? save.keybinds : {};

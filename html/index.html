@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/levelup.css">
+<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 <div id="app" class="overlay-open">
@@ -35,30 +36,35 @@
 
     <div id="abilityBar" class="ability-bar">
       <div class="ability-slot" id="abilitySlot" data-slot="dash" title="Dash">
-        <div class="ability-icon">ðŸ’¨</div>
+        <div class="ability-icon">💨</div>
         <div class="ability-cooldown" id="dashCooldown"></div>
         <div class="ability-key" id="dashKey">SHIFT</div>
       </div>
       <div class="ability-slot" id="basicSlot" data-slot="basic" title="Ataque básico">
-        <div class="ability-icon">â„ï¸</div>
+        <div class="ability-icon">❄️</div>
         <div class="ability-cooldown" id="basicCooldown"></div>
         <div class="ability-key" id="basicKey">Z</div>
       </div>
       <div class="ability-slot" id="meleeSlot" data-slot="melee" title="Melee">
-        <div class="ability-icon">ðŸ—¡ï¸</div>
+        <div class="ability-icon">🗡️</div>
         <div class="ability-cooldown" id="meleeCooldown"></div>
         <div class="ability-key" id="meleeKey">E</div>
       </div>
       <div class="ability-slot" id="longSlot" data-slot="long" title="Ráfaga pesada">
-        <div class="ability-icon">â˜„ï¸</div>
+        <div class="ability-icon">☄️</div>
         <div class="ability-cooldown" id="longCooldown"></div>
         <div class="ability-key" id="longKey">Q</div>
       </div>
       <div class="ability-slot" id="blockSlot" data-slot="block" title="Bloqueo">
-        <div class="ability-icon">ðŸ›¡ï¸</div>
+        <div class="ability-icon">🛡️</div>
         <div class="ability-cooldown" id="blockCooldown"></div>
         <div class="ability-key" id="blockKey">F</div>
       </div>
+      <button class="ability-slot is-hidden" id="characterAbilitySlot" data-slot="character-ability" type="button" aria-label="Habilidad de personaje">
+        <div class="ability-icon">❤️</div>
+        <div class="ability-cooldown" id="characterAbilityCooldown"></div>
+        <div class="ability-key" id="characterAbilityKey">R</div>
+      </button>
     </div>
 
     <div class="hud-element hud-top-center-position" id="hud-top-center">
@@ -107,7 +113,7 @@
     <canvas id="minimap" width="180" height="180" class="minimap"></canvas>
 
     <div id="bossLockMsg" class="boss-lock-msg is-hidden">
-      ðŸ”’ CÃMARA DEL JEFE BLOQUEADA â€” Limpia todas las salas primero
+      🔒 CÁMARA DEL JEFE BLOQUEADA — Limpia todas las salas primero
     </div>
 
   </div>
@@ -117,31 +123,32 @@
       <div id="touchJoystickKnob" class="touch-joystick-knob"></div>
     </div>
     <div id="touchActions" class="touch-actions">
-      <button id="touchDash" class="touch-action touch-action-dash" data-touch-action="dash" aria-label="Dash">ðŸ’¨</button>
-      <button id="touchBasic" class="touch-action touch-action-basic" data-touch-action="basic" aria-label="Ataque">â„ï¸</button>
-      <button id="touchMelee" class="touch-action touch-action-melee" data-touch-action="melee" aria-label="Melee">ðŸ—¡ï¸</button>
-      <button id="touchLong" class="touch-action touch-action-long" data-touch-action="long" aria-label="Ráfaga pesada">â˜„ï¸</button>
-      <button id="touchBlock" class="touch-action touch-action-block" data-touch-action="block" aria-label="Bloquear">ðŸ›¡ï¸</button>
+      <button id="touchDash" class="touch-action touch-action-dash" data-touch-action="dash" aria-label="Dash">💨</button>
+      <button id="touchBasic" class="touch-action touch-action-basic" data-touch-action="basic" aria-label="Ataque">❄️</button>
+      <button id="touchMelee" class="touch-action touch-action-melee" data-touch-action="melee" aria-label="Melee">🗡️</button>
+      <button id="touchLong" class="touch-action touch-action-long" data-touch-action="long" aria-label="Ráfaga pesada">☄️</button>
+      <button id="touchBlock" class="touch-action touch-action-block" data-touch-action="block" aria-label="Bloquear">🛡️</button>
       <button id="touchInteract" class="touch-action touch-action-interact" data-touch-action="interact" aria-label="Interactuar">E</button>
+      <button id="touchCharacterAbility" class="touch-action touch-action-character-ability is-hidden" data-touch-action="characterAbility" aria-label="Habilidad de personaje">❤️</button>
     </div>
   </div>
 
   <div class="overlay" id="screen-customize">
-    <h2 class="screen-title">ðŸŽ¨ PERSONALIZAR PERSONAJE</h2>
-    <p class="modal-hint" id="customizationHint">Selecciona un sprite de <strong>player.customize</strong>. Las skins son estéticas; las armaduras equipadas sí modifican las estadísticas.</p>
+    <h2 class="screen-title">🎨 PERSONALIZAR PERSONAJE</h2>
+    <p class="modal-hint" id="customizationHint">Elige entre los personajes disponibles. Los bloqueados muestran su condición de desbloqueo.</p>
     <div id="coopCharacterControls" class="coop-character-controls is-hidden">
       <button class="btn" id="btn-select-p1" type="button">P1: elegir</button>
       <button class="btn" id="btn-select-p2" type="button">P2: elegir</button>
-      <button class="btn gold" id="btn-start-coop-selected" type="button">â–¶ Iniciar cooperativo</button>
+      <button class="btn gold" id="btn-start-coop-selected" type="button">▶ Iniciar cooperativo</button>
     </div>
     <div class="customization-preview">
       <div class="character-selector">
-        <button class="skin-arrow character-arrow" id="characterPrev" type="button" aria-label="Personaje anterior">â€¹</button>
+        <button class="skin-arrow character-arrow" id="characterPrev" type="button" aria-label="Personaje anterior">‹</button>
         <div>
           <canvas id="customizationPreview" width="128" height="128"></canvas>
           <div id="customizationSelected" class="customization-selected"></div>
         </div>
-        <button class="skin-arrow character-arrow" id="characterNext" type="button" aria-label="Personaje siguiente">â€º</button>
+        <button class="skin-arrow character-arrow" id="characterNext" type="button" aria-label="Personaje siguiente">›</button>
       </div>
     </div>
     <div class="customization-level-panel">
@@ -152,7 +159,7 @@
     <h3 class="sub-title">EQUIPAMIENTO · CASCOS · CHAQUETAS · PANTALONES</h3>
     <div id="customizationArmorGrid" class="armor-grid"></div>
     <div id="customizationGrid" class="customization-grid is-hidden"></div>
-    <button class="btn" id="btn-customize-back">â† Volver (B)</button>
+    <button class="btn" id="btn-customize-back">← Volver (B)</button>
   </div>
 
   <!-- ============ INVENTARIO MODAL ============ -->
@@ -177,9 +184,9 @@
   <div class="overlay armory-screen" id="screen-armory">
     <div class="armory-layout">
       <aside class="armory-nav">
-        <div class="armory-nav-label">NAVEGACIÃ“N</div>
-        <button class="armory-tab active" type="button">â™œ <span>SALA DE<br>COLECCIÃ“N</span></button>
-        <button class="armory-tab" id="btn-armory-skin" type="button">â™™ <span>PERSONALIZAR<br>SKIN</span></button>
+        <div class="armory-nav-label">NAVEGACIÓN</div>
+        <button class="armory-tab active" type="button">🏆 <span>SALA DE<br>COLECCIÓN</span></button>
+        <button class="armory-tab" id="btn-armory-skin" type="button">♟️ <span>PERSONALIZAR<br>SKIN</span></button>
         <section class="armory-side-stats">
           <div class="armory-section-heading"><h3>EFECTO DEL COMBO</h3><span id="armoryComboHint"></span></div>
           <div id="armoryStatBars" class="armory-stat-bars"></div>
@@ -195,8 +202,8 @@
 
       <main class="armory-main">
         <header class="armory-header">
-          <h2>ARMERÃA Y HABILIDADES</h2>
-          <p>ARSENAL TÃCTICO // CONFIGURACIÃ“N DE COMBATE</p>
+          <h2>ARMERÍA Y HABILIDADES</h2>
+          <p>ARSENAL TÁCTICO // CONFIGURACIÓN DE COMBATE</p>
         </header>
         <section class="armory-roles">
           <div class="armory-section-heading"><h3>PERSONAJES / ROLES</h3><span>SELECCIONA UN PERFIL</span></div>
@@ -226,12 +233,12 @@
           <canvas id="armorySkinPreview" width="180" height="220" aria-label="Vista previa de la skin personalizada"></canvas>
         </div>
         <strong id="armorySkinPart">CAMISA</strong>
-        <div class="skin-options"><button type="button" data-skin-part="shirt">CAMISA</button><button type="button" data-skin-part="pants">PANTALÃ“N</button><button type="button" data-skin-part="helmet">CASCO</button></div>
-        <div class="skin-arrows"><button type="button" id="skinPrev">â€¹</button><button type="button" id="skinNext">â€º</button></div>
+        <div class="skin-options"><button type="button" data-skin-part="shirt">CAMISA</button><button type="button" data-skin-part="pants">PANTALÓN</button><button type="button" data-skin-part="helmet">CASCO</button></div>
+        <div class="skin-arrows"><button type="button" id="skinPrev">‹</button><button type="button" id="skinNext">›</button></div>
       </aside>
     </div>
     <div class="armory-actions">
-      <button class="btn danger" id="btn-armory-back">â† Volver</button>
+      <button class="btn danger" id="btn-armory-back">← Volver</button>
       <button class="armory-equip" id="btn-armory-equip" type="button">EQUIPAR</button>
     </div>
   </div>
@@ -244,44 +251,60 @@
   </div>
 
   <div class="overlay active" id="screen-menu">
-    <button class="btn menu-btn" id="btn-play">â–¶ Jugar</button>
-    <button class="btn menu-btn gold" id="btn-survival-menu">âš” Modo Supervivencia</button>
-    <button class="btn menu-btn" id="btn-collection-menu">ðŸ† Sala de colección</button>
-    <button class="btn menu-btn" id="btn-inv-meta-menu">ðŸŽ’ Inventario meta</button>
-    <button class="btn menu-btn" id="btn-options">âš™ Opciones</button>
-    <button class="btn menu-btn" id="btn-stats">ðŸ“Š estadísticas</button>
-    <button class="btn menu-btn gold" id="btn-achievements">ðŸ† Logros</button>
+    <div class="menu-utility-bar" id="menuUtilityBar">
+      <div class="menu-utility-row">
+        <span class="menu-utility-label">🎟️ CANJE</span>
+        <input class="menu-utility-input" id="menuRedeemInput" type="text" autocomplete="off" placeholder="Código de canje...">
+        <button class="btn small gold menu-utility-btn" id="btn-redeem-code" type="button">Canjear</button>
+        <button class="btn small menu-utility-btn" id="btn-view-redeem-code" type="button">👁️ Ver código</button>
+      </div>
+      <div class="menu-redeem-viewer is-hidden" id="menuRedeemViewer"></div>
+    </div>
+    <button class="btn menu-btn" id="btn-play">▶ Jugar</button>
+    <button class="btn menu-btn gold" id="btn-survival-menu">⚔️ Modo Supervivencia</button>
+    <button class="btn menu-btn" id="btn-collection-menu">🏆 Sala de colección</button>
+    <button class="btn menu-btn" id="btn-inv-meta-menu">🎒 Inventario meta</button>
+    <button class="btn menu-btn" id="btn-options">⚙️ Opciones</button>
+    <button class="btn menu-btn" id="btn-stats">📊 Estadísticas</button>
+    <button class="btn menu-btn gold" id="btn-achievements">🏆 Logros</button>
   </div>
 
   <div class="overlay" id="screen-lobby">
     <h2 class="screen-title" id="lobby-title">LOBBY</h2>
     <div class="lobby-stats" id="lobby-stats">
-      <div>â—† <span id="lobbyCoins">0</span></div>
-      <div>âœ¦ <span id="lobbyGems">0</span></div>
-      <div>ðŸ† Piso <span id="lobbyBest">0</span></div>
+      <div class="lobby-stat"><span class="lobby-stat-icon">◆</span><span class="lobby-stat-value" id="lobbyCoins">0</span></div>
+      <div class="lobby-stat"><span class="lobby-stat-icon">✦</span><span class="lobby-stat-value" id="lobbyGems">0</span></div>
+      <div class="lobby-stat"><span class="lobby-stat-icon">🏆</span><span>Piso <span id="lobbyBest">0</span></span></div>
     </div>
     <div class="lobby-actions">
-    <button class="btn lobby-action" id="btn-new-run">â–¶ Iniciar Run</button>
-    <button class="btn coop-btn lobby-action" id="btn-coop-run">â„â„ Cooperativo local (2 jugadores)</button>
-    <button class="btn gold lobby-action" id="btn-survival">âš” Modo Supervivencia</button>
-    <button class="btn gold lobby-action" id="btn-endless" disabled>âˆž Endless (Bloqueado)</button>
-    <button class="btn lobby-action" id="btn-shop-perm">ðŸ›’ Tienda Permanente</button>
-    <button class="btn lobby-action" id="btn-inv-meta">ðŸŽ’ Inventario Meta</button>
-    <button class="btn lobby-action" id="btn-customize">ðŸŽ¨ Personalizar personaje</button>
-    <button class="btn lobby-action" id="btn-skin-lobby">â™™ Personalizar skin</button>
-    <button class="btn gold lobby-action" id="btn-armory">âš” Armería y habilidades</button>
-    <button class="btn gold lobby-action" id="btn-collection-lobby">ðŸ† Sala de colección</button>
-    <button class="btn lobby-action" id="btn-achievements-lobby">ðŸ† Logros</button>
-    <button class="btn lobby-action" id="btn-options-lobby">âš™ Opciones</button>
-    <button class="btn danger lobby-action" id="btn-back-menu">â† Menú</button>
+    <button class="btn lobby-action" id="btn-new-run">▶ Iniciar Run</button>
+    <button class="btn coop-btn lobby-action" id="btn-coop-run">❄️❄️ Cooperativo local (2 jugadores)</button>
+    <button class="btn gold lobby-action" id="btn-survival">⚔️ Modo Supervivencia</button>
+    <button class="btn gold lobby-action" id="btn-endless" disabled>∞ Endless (Piso 5)</button>
+    <button class="btn lobby-action" id="btn-shop-perm">🛒 Tienda Permanente</button>
+    <button class="btn lobby-action" id="btn-inv-meta">🎒 Inventario Meta</button>
+    <button class="btn lobby-action" id="btn-customize">🎨 Personalizar personaje</button>
+    <button class="btn lobby-action" id="btn-characters-unlocked">❄️ Personajes desbloqueados</button>
+    <button class="btn lobby-action" id="btn-characters-locked">🔒 Personajes bloqueados</button>
+    <button class="btn gold lobby-action" id="btn-armory">⚔️ Armería y habilidades</button>
+    <button class="btn lobby-action" id="btn-achievements-lobby">🏆 Logros</button>
+    <button class="btn lobby-action" id="btn-options-lobby">⚙️ Opciones</button>
+    <button class="btn danger lobby-action" id="btn-back-menu">← Menú</button>
     </div>
   </div>
 
+  <div class="overlay characters-screen" id="screen-characters">
+    <h2 class="screen-title" id="characterMenuTitle">PERSONAJES</h2>
+    <p class="modal-hint" id="characterMenuHint"></p>
+    <div class="character-menu-grid" id="characterMenuGrid"></div>
+    <button class="btn" id="btn-characters-back" type="button">← Volver</button>
+  </div>
+
   <div class="overlay" id="screen-options">
-    <h2 class="screen-title">âš™ OPCIONES</h2>
+    <h2 class="screen-title">⚙️ OPCIONES</h2>
     <div class="settings-sections">
       <details class="settings-section" open>
-        <summary>ðŸ”Š Sonido</summary>
+        <summary>🔊 Sonido</summary>
         <div class="options-panel">
           <div class="option-row">
             <label>Volumen: <span id="volVal">70</span>%</label>
@@ -301,7 +324,7 @@
         </div>
       </details>
       <details class="settings-section" open>
-        <summary>ðŸŽ® Juego</summary>
+        <summary>🎮 Juego</summary>
         <div class="options-panel">
           <div class="option-row">
             <label>Mostrar minimapa</label>
@@ -321,31 +344,31 @@
         </div>
       </details>
       <details class="settings-section">
-        <summary>âŒ¨ Controles de teclado</summary>
+        <summary>⌨️ Controles de teclado</summary>
         <div id="keybindList" class="keybind-list"></div>
         <div class="settings-section-actions">
-          <button class="btn small" id="btn-reset-keys">â†» Restaurar teclas</button>
+          <button class="btn small" id="btn-reset-keys">↻ Restaurar teclas</button>
         </div>
       </details>
       <details class="settings-section">
-        <summary>ðŸŽ® Mando / Gamepad</summary>
-        <p class="pad-status" id="gamepadStatus">ðŸ”Œ Mando no detectado. Conéctalo por USB/Bluetooth, pulsa un botón con la pestaña activa y, si no aparece, recarga la página.</p>
+        <summary>🎮 Mando / Gamepad</summary>
+        <p class="pad-status" id="gamepadStatus">🔌 Mando no detectado. Conéctalo por USB/Bluetooth, pulsa un botón con la pestaña activa y, si no aparece, recarga la página.</p>
         <div id="gamepadBindList" class="keybind-list"></div>
         <div class="settings-section-actions">
-          <button class="btn small" id="btn-reset-pad">â†» Restaurar mando</button>
+          <button class="btn small" id="btn-reset-pad">↻ Restaurar mando</button>
         </div>
       </details>
       <details class="settings-section">
-        <summary>ðŸ›  Interfaz y datos</summary>
+        <summary>🛠️ Interfaz y datos</summary>
         <div class="settings-section-actions">
-          <button class="btn small" id="btn-hud-options">ðŸŽ› Personalizar HUD</button>
-          <button class="btn gold" id="btn-download-apk">ðŸ“± Descargar APK</button>
-          <button class="btn danger" id="btn-reset-save">ðŸ—‘ Borrar progreso</button>
+          <button class="btn small" id="btn-hud-options">🎛️ Personalizar HUD</button>
+          <button class="btn gold" id="btn-download-apk">📱 Descargar APK</button>
+          <button class="btn danger" id="btn-reset-save">🗑️ Borrar progreso</button>
         </div>
       </details>
     </div>
     <div class="options-footer">
-      <button class="btn" id="btn-options-back">â† Volver (B)</button>
+      <button class="btn" id="btn-options-back">← Volver (B)</button>
     </div>
   </div>
 
@@ -402,13 +425,13 @@
   </div>
 
   <div class="overlay" id="screen-achievements">
-    <h2 class="screen-title">ðŸ† LOGROS</h2>
+    <h2 class="screen-title">🏆 LOGROS</h2>
     <div class="ach-summary">
       <span>Desbloqueados: <strong id="achCount">0</strong> / <strong id="achTotal">0</strong></span>
       <span>Progreso global: <strong id="achPercent">0%</strong></span>
     </div>
     <div class="ach-grid" id="achGrid"></div>
-    <button class="btn" id="btn-ach-back">â† Volver (B)</button>
+    <button class="btn" id="btn-ach-back">← Volver (B)</button>
   </div>
 
   <div class="overlay" id="screen-shop-perm">
@@ -416,16 +439,19 @@
       <header class="ice-shop-header">
         <div>
           <span class="ice-shop-kicker">MERCADO PERMANENTE · ICE RUN</span>
-          <h2 class="screen-title">â„ TIENDA DE HIELO</h2>
+          <h2 class="screen-title">❄️ TIENDA DE HIELO</h2>
         </div>
-        <div class="ice-shop-balance">â—† <strong id="permShopCoins">0</strong><small>MONEDAS META</small></div>
-        <button class="btn small ice-shop-back" id="btn-perm-back" type="button">â† VOLVER</button>
+        <div class="ice-shop-balance">◆ <strong id="permShopCoins">0</strong><small>MONEDAS META</small></div>
+        <div class="ice-shop-balance ice-shop-gems">✦ <strong id="permShopGems">0</strong><small>GEMAS</small></div>
+        <button class="btn small ice-shop-back" id="btn-perm-back" type="button">← VOLVER</button>
       </header>
       <nav class="ice-shop-tabs" aria-label="Categorías de tienda">
-        <button class="ice-shop-tab active" type="button" data-shop-category="all">âœ¦ TODO</button>
-        <button class="ice-shop-tab" type="button" data-shop-category="weapons">âš” ARMAS</button>
-        <button class="ice-shop-tab" type="button" data-shop-category="armor">ðŸ›¡ ARMADURAS</button>
-        <button class="ice-shop-tab" type="button" data-shop-category="boosts">âœš MEJORAS</button>
+        <button class="ice-shop-tab active" type="button" data-shop-category="all">✦ TODO</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="weapons">⚔️ ARMAS</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="armor">🛡️ ARMADURAS</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="consumables">🧪 CONSUMIBLES</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="characters">❄️ PERSONAJES</button>
+        <button class="ice-shop-tab" type="button" data-shop-category="boosts">✚ MEJORAS</button>
       </nav>
       <div class="ice-shop-toolbar">
         <div class="ice-shop-subtabs" aria-label="Subcategorías">
@@ -451,11 +477,11 @@
       </div>
       <main class="ice-shop-content">
         <section class="ice-shop-catalog">
-          <div class="ice-shop-result-line"><span id="permShopResult">CATÃLOGO</span><button type="button" id="permShopMissing">MOSTRAR FALTANTES</button></div>
+          <div class="ice-shop-result-line"><span id="permShopResult">CATÁLOGO</span><button type="button" id="permShopMissing">MOSTRAR FALTANTES</button></div>
           <div class="ice-shop-grid" id="permShopGrid"></div>
         </section>
         <aside class="ice-shop-preview" id="permShopPreview">
-          <div class="ice-preview-art" id="permShopPreviewIcon">â„</div>
+          <div class="ice-preview-art" id="permShopPreviewIcon">❄️</div>
           <span class="ice-shop-kicker" id="permShopPreviewType">SELECCIONA UN OBJETO</span>
           <h3 id="permShopPreviewName">Catálogo de hielo</h3>
           <p id="permShopPreviewDesc">Selecciona una tarjeta para consultar sus estadísticas y requisitos.</p>
@@ -467,14 +493,14 @@
   </div>
 
   <div class="overlay" id="screen-inv-meta">
-    <h2 class="screen-title">ðŸŽ’ INVENTARIO META</h2>
+    <h2 class="screen-title">🎒 INVENTARIO META</h2>
     <div class="meta-global-progress">
       <div><span>PROGRESO GLOBAL DEL JUEGO</span><strong id="metaGlobalPercent">0%</strong></div>
       <i><em id="metaGlobalFill"></em></i>
     </div>
     <p class="modal-hint">Consulta tus desbloqueos permanentes y progreso general. Cada recuadro es seleccionable.</p>
     <div class="stats-grid" id="invMetaGrid"></div>
-    <button class="btn" id="btn-inv-back">â† Volver (B)</button>
+    <button class="btn" id="btn-inv-back">← Volver (B)</button>
   </div>
 
   <div class="overlay" id="screen-shop">
@@ -512,10 +538,10 @@
 
   <div class="overlay" id="screen-pause">
     <h2 class="screen-title">PAUSA</h2>
-    <button class="btn" id="btn-resume">â–¶ Continuar</button>
-    <button class="btn" id="btn-options-pause">âš™ Opciones</button>
-    <button class="btn" id="btn-hud-pause">ðŸŽ› Personalizar HUD</button>
-    <button class="btn danger" id="btn-abandon">âœ• Abandonar Run</button>
+    <button class="btn" id="btn-resume">▶ Continuar</button>
+    <button class="btn" id="btn-options-pause">⚙️ Opciones</button>
+    <button class="btn" id="btn-hud-pause">🎛️ Personalizar HUD</button>
+    <button class="btn danger" id="btn-abandon">✕ Abandonar Run</button>
   </div>
 
   <div class="overlay" id="screen-gameover">
@@ -525,9 +551,62 @@
     <button class="btn gold" id="btn-go-retry">â†» Reintentar</button>
   </div>
 
+  <div class="overlay" id="screen-admin-auth" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+    <div class="admin-auth-card">
+      <h2 id="adminAuthTitle">🔐 ACCESO ADMIN</h2>
+      <p>Ingresa el PIN para editar la configuración del juego. Los personajes tienen su propio módulo; no existe un sistema de cuentas de usuario configurado.</p>
+      <input class="admin-input" id="adminPinInput" type="password" autocomplete="off" placeholder="PIN de administrador">
+      <div class="admin-auth-error" id="adminPinError"></div>
+      <div class="admin-auth-actions">
+        <button class="btn small" id="btn-admin-auth-cancel" type="button">Cancelar</button>
+        <button class="btn small gold" id="btn-admin-auth-submit" type="button">Desbloquear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="screen-admin" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+    <div class="admin-shell">
+      <header class="admin-header">
+        <div class="admin-title-wrap">
+          <span class="admin-kicker">SISTEMA DE ADMINISTRACIÓN · ICE RUN</span>
+          <h2 id="adminPanelTitle">🛠️ PANEL ADMIN</h2>
+        </div>
+        <div class="admin-header-actions">
+          <button class="btn small" id="btn-admin-lock" type="button">🔒 Bloquear</button>
+          <button class="btn small danger" id="btn-admin-reset-all" type="button">↺ Restaurar todo</button>
+          <button class="btn small gold" id="btn-admin-close" type="button">✕ Cerrar</button>
+        </div>
+      </header>
+      <nav class="admin-tabs" id="adminTabs">
+        <button class="admin-tab active" type="button" data-admin-tab="config">⚙️ Configuración</button>
+        <button class="admin-tab" type="button" data-admin-tab="weapons">🔫 Armas</button>
+        <button class="admin-tab" type="button" data-admin-tab="enemies">👹 Enemigos</button>
+        <button class="admin-tab" type="button" data-admin-tab="bosses">👑 Jefes</button>
+        <button class="admin-tab" type="button" data-admin-tab="characters">❄️ Personajes</button>
+        <button class="admin-tab" type="button" data-admin-tab="achievements">🏆 Logros</button>
+        <button class="admin-tab" type="button" data-admin-tab="floors">🗺️ Pisos y Retos</button>
+        <button class="admin-tab" type="button" data-admin-tab="economy">🛒 Tienda y Contenido</button>
+        <button class="admin-tab" type="button" data-admin-tab="users">👤 Usuarios</button>
+        <button class="admin-tab" type="button" data-admin-tab="codes">🎟️ Códigos y PIN</button>
+      </nav>
+      <main class="admin-body" id="adminBody"></main>
+    </div>
+  </div>
+
   <div id="toasts"></div>
 </div>
 <script src="js/config.js"></script>
-<script src="js/config.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/save.js"></script>
+<script src="js/game-data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/customization.js"></script>
+<script src="js/audio-input.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/game.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/admin.js"></script>
 <script src="js/encoding-fix.js"></script>
+</body>
+</html>

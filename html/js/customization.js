@@ -1,11 +1,9 @@
-﻿const PLAYER_SPRITES = [
-  { id:'default', name:'Mago Glacial', src:null },
-  ...Array.from({ length: 14 }, (_, index) => ({
-    id: `personaje-${index + 1}`,
-    name: `Personaje ${index + 1}`,
-    src: `player.customize/personaje.${index + 1}.png`,
-  })),
-];
+﻿const PLAYER_SPRITES = CHARACTERS_DB.map(character => ({
+  id: character.spriteId,
+  characterId: character.id,
+  name: character.name,
+  src: character.src,
+}));
 
 const PlayerCustomization = {
   images: new Map(),
@@ -30,12 +28,16 @@ const PlayerCustomization = {
 
   selected(playerId = null) {
     const id = playerId ? save.customization[playerId] : save.customization.sprite;
-    return PLAYER_SPRITES.find(sprite => sprite.id === id) || PLAYER_SPRITES[0];
+    const selected = PLAYER_SPRITES.find(sprite => sprite.id === id);
+    if (selected && CharacterSystem.isUnlocked(selected.characterId)) return selected;
+    return PLAYER_SPRITES.find(sprite => CharacterSystem.isUnlocked(sprite.characterId)) || PLAYER_SPRITES[0];
   },
 
   select(id, playerId = null) {
-    if (!PLAYER_SPRITES.some(sprite => sprite.id === id)) {
-      throw new Error(`Sprite de jugador desconocido: ${id}`);
+    const sprite = PLAYER_SPRITES.find(candidate => candidate.id === id);
+    if (!sprite) throw new Error(`Sprite de jugador desconocido: ${id}`);
+    if (!CharacterSystem.isUnlocked(sprite.characterId)) {
+      throw new Error(`Personaje bloqueado: ${sprite.name}`);
     }
     if (playerId) save.customization[playerId] = id;
     else {

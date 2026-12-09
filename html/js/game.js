@@ -30,14 +30,40 @@ const Game = {
 
   init() {
     this.canvas = document.getElementById('game');
+    this.canvas.width = CFG.W;
+    this.canvas.height = CFG.H;
     this.ctx = this.canvas.getContext('2d');
     this.minimap = document.getElementById('minimap');
     this.minimapCtx = this.minimap.getContext('2d');
-    this._buildBackground();
+    this.syncCanvasResolution();
     Input.init();
     this._installMouseTracking();
     this.lastTime = performance.now();
     requestAnimationFrame(t => this.loop(t));
+  },
+
+  syncCanvasResolution() {
+    if (!this.canvas) return;
+    const width = Math.max(320, Math.min(3840, Math.round(Number(CFG.W) || 960)));
+    const height = Math.max(240, Math.min(2160, Math.round(Number(CFG.H) || 640)));
+    const changed = this.canvas.width !== width || this.canvas.height !== height;
+    if (changed) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+    }
+
+    const app = document.getElementById('app');
+    if (app) {
+      const ratio = width / height;
+      app.style.aspectRatio = `${width} / ${height}`;
+      app.style.width = `min(100vw, calc(100dvh * ${ratio}))`;
+      app.style.height = `min(100dvh, calc(100vw / ${ratio}))`;
+    }
+
+    if (changed || !this.backgroundCanvas ||
+        this.backgroundCanvas.width !== width || this.backgroundCanvas.height !== height) {
+      this._buildBackground();
+    }
   },
 
   _buildBackground() {
@@ -124,7 +150,7 @@ const Game = {
 
   _freshRun() {
     return {
-      coins:0, kills:0, roomsCleared:0, items:[], upgrades:{}, consumables:{},
+      coins:0, kills:0, roomsCleared:0, items:[], upgrades:{}, consumables:{}, metaConsumables:{},
       level: 1,
       xp: 0,
       xpToNext: this.coop ? 28 : 20,
@@ -145,6 +171,13 @@ const Game = {
     this.survivalMode = !!survival;
     this.floor = 1;
     this.run = this._freshRun();
+    for (const item of CONSUMABLES_DB) {
+      const quantity = Math.min(save.metaConsumables?.[item.id] || 0, item.maxStack);
+      if (quantity > 0) {
+        this.run.consumables[item.id] = quantity;
+        this.run.metaConsumables[item.id] = quantity;
+      }
+    }
     this.boss = null;
     this.bossUnlocked = false;
 
@@ -202,7 +235,7 @@ const Game = {
     this.survivalHorde++;
     r.cleared = false;
     const count = Math.min(42, 4 + Math.floor(this.survivalHorde * 1.4));
-    const pool = ['melee_basic', 'ranged_basic'];
+    const pool = ['melee_basic', 'ranged_basic', 'slime_verde'];
     if (this.survivalHorde >= 3) pool.push('frostling', 'ice_hound', 'frost_archer');
     if (this.survivalHorde >= 6) pool.push('melee_elite', 'ranged_elite', 'shard_knight', 'crystal_sentinel');
     if (this.survivalHorde >= 10) pool.push('rime_brute', 'void_reaver', 'dusk_witch', 'storm_ranger');
@@ -213,7 +246,8 @@ const Game = {
       const radius = Util.rand(210, 280);
       const x = Util.clamp(CFG.W / 2 + Math.cos(angle) * radius, CFG.WALL + 40, CFG.W - CFG.WALL - 40);
       const y = Util.clamp(CFG.H / 2 + Math.sin(angle) * radius, CFG.WALL + 40, CFG.H - CFG.WALL - 40);
-      r.enemies.push(new Enemy(x, y, Util.pick(pool), this.survivalHorde, diff));
+      const type = i === 0 ? 'slime_congelado' : Util.pick(pool);
+      r.enemies.push(new Enemy(x, y, type, this.survivalHorde, diff));
     }
     this.enemies = r.enemies.slice();
     this.projectiles = [];
@@ -287,6 +321,9 @@ const Game = {
     stats.range     += lp.range || 0;
 
     stats.atkSpeed = Math.max(120, stats.atkSpeed);
+    if (typeof AdminSystem !== 'undefined') {
+      stats.atk *= AdminSystem.getMod('playerDmgMul', 1);
+    }
 
     stats._lifesteal        = lp.lifesteal || 0;
     stats._cooldownMul      = lp.cooldownMul || 1;
@@ -469,7 +506,8 @@ const Game = {
     const r = this.run;
     // 🔥 XP reducida en pisos altos para hacer el farmeo más duro
     const floorDecay = Math.max(0.4, 1 - (this.floor - 1) * 0.06);
-    const finalAmount = Math.max(1, Math.round(amount * floorDecay));
+    const adminXpMul = typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('xpMul', 1) : 1;
+    const finalAmount = Math.max(1, Math.round(amount * floorDecay * adminXpMul));
     r.xp += finalAmount;
     while (r.xp >= r.xpToNext) {
       r.xp -= r.xpToNext;
@@ -610,7 +648,7 @@ const Game = {
       if (obstacle.kind === 'rock')           coins = Util.randInt(3, 6);
       else if (obstacle.kind === 'ice_block') coins = Util.randInt(2, 5);
       else if (obstacle.kind === 'crystal')   coins = Util.randInt(8, 14);
-      const goldMul = (Game.floorChallenge?.apply?.goldMul) || 1;
+      const goldMul = ((Game.floorChallenge?.apply?.goldMul) || 1) * (typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('goldMul', 1) : 1);
       coins = Math.round(coins * goldMul);
       this.run.coins += coins;
       save.totalObstaclesDestroyed = (save.totalObstaclesDestroyed || 0) + 1;
@@ -799,7 +837,8 @@ const Game = {
     });
     UI.showStall(stall, this.run.coins, purchasable, (item) => {
       const rar = RARITY[item.rarity];
-      const cost = Math.round(item.baseCost * rar.priceMul);
+      const priceMul = typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('shopPriceMul', 1) : 1;
+      const cost = Math.round(item.baseCost * rar.priceMul * priceMul);
       if (this.run.coins < cost) return false;
       if (item._kind === 'consumable') {
         const inv = this.run.consumables || (this.run.consumables = {});
@@ -996,7 +1035,7 @@ const Game = {
       }
       case 'magnet': {
         const bonus = 8 + this.floor * 2;
-        const goldMul = (Game.floorChallenge?.apply?.goldMul) || 1;
+        const goldMul = ((Game.floorChallenge?.apply?.goldMul) || 1) * (typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('goldMul', 1) : 1);
         this.run.coins += Math.round(bonus * goldMul);
         UI.toast(`🧲 +${Math.round(bonus * goldMul)} monedas atraídas`, 'gold');
         Audio2.consume();
@@ -1006,6 +1045,11 @@ const Game = {
     }
     inv[id]--;
     if (inv[id] <= 0) delete inv[id];
+    if ((this.run.metaConsumables?.[id] || 0) > 0) {
+      this.run.metaConsumables[id]--;
+      save.metaConsumables[id]--;
+      if (save.metaConsumables[id] <= 0) delete save.metaConsumables[id];
+    }
     save.totalConsumablesUsed = (save.totalConsumablesUsed || 0) + 1;
     Save.write();
     UI.updateConsumableBar();
@@ -1825,7 +1869,8 @@ const Game = {
     Gamepad.rumble(1.0, 500);
     this.grantXp(30 + this.floor * 5);
     save.bestFloor = Math.max(save.bestFloor, this.floor);
-    save.metaCoins += Math.round(this.run.coins * 0.3) + this.floor * 5;
+    const adminGoldMul = typeof AdminSystem !== 'undefined' ? AdminSystem.getMod('goldMul', 1) : 1;
+    save.metaCoins += Math.round((Math.round(this.run.coins * 0.3) + this.floor * 5) * adminGoldMul);
     save.metaGems  += this.floor;
     Save.write();
     UI.checkAchievements();
