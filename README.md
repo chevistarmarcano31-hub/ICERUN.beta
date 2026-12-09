@@ -1,12 +1,14 @@
 # ICE RUN - Juego de Acción
 
+La configuración de base de datos, sincronización con Google y permisos admin está en [README-DATABASE.md](README-DATABASE.md).
+
 ## Estado del Proyecto
 
 El proyecto ha sido restaurado a su estructura original con archivos JS y CSS separados después de problemas de codificación con la versión consolidada.
 
 ### Problemas Resueltos
 
-1. **Problemas de codificación**: Los caracteres especiales (emojis, acentos) aparecían como "â„ï¸" en lugar de "❄️"
+1. **Codificación**: Los archivos mantienen emojis y caracteres españoles en UTF-8.
 2. **Botones no funcionales**: Se restauró la interfaz completa y el orden correcto de carga de los módulos del juego.
 3. **Archivos separados**: Se restauró la estructura original con archivos individuales
 

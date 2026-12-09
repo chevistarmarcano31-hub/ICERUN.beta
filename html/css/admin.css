@@ -2,49 +2,51 @@
 /* Canje opcional en el menú principal */
 .menu-utility-bar {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
   z-index: 25;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-width: min(520px, calc(100% - 28px));
-  padding: 8px 10px;
+  width: min(260px, calc(100% - 16px));
+  padding: 4px 5px;
   background: rgba(4, 13, 26, 0.84);
   border: 1px solid rgba(0, 229, 255, 0.42);
-  border-radius: 10px;
+  border-radius: 6px;
   backdrop-filter: blur(4px);
 }
 
 .menu-utility-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
 }
 
 .menu-utility-label {
-  font-size: 10px;
-  letter-spacing: 1px;
+  font-size: 7px;
+  letter-spacing: 0.5px;
   color: var(--ice-neon);
   font-weight: bold;
   white-space: nowrap;
 }
 
 .menu-utility-input {
-  padding: 5px 8px;
+  padding: 3px 4px;
   background: rgba(7, 26, 46, 0.95);
   border: 1px solid rgba(0, 229, 255, 0.45);
   border-radius: 5px;
   color: var(--ice-white);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 8px;
   outline: none;
   user-select: text;
 }
 
 .menu-utility-input {
-  width: 150px;
+  flex: 1 1 70px;
+  width: 70px;
+  min-width: 0;
   text-transform: uppercase;
 }
 
@@ -55,9 +57,9 @@
 .menu-utility-btn {
   margin: 0 !important;
   min-width: auto !important;
-  padding: 5px 10px !important;
-  font-size: 10px !important;
-  letter-spacing: 1px !important;
+  padding: 3px 5px !important;
+  font-size: 7px !important;
+  letter-spacing: 0.5px !important;
 }
 
 .menu-redeem-viewer {
@@ -94,9 +96,33 @@
   max-width: 56px;
   max-height: 36px;
   object-fit: contain;
+  image-rendering: pixelated;
   display: block;
   margin: 0 auto;
-  image-rendering: pixelated;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .menu-utility-bar {
+    top: max(6px, env(safe-area-inset-top));
+    left: max(6px, env(safe-area-inset-left));
+    width: min(210px, calc(100% - 12px));
+    padding: 3px 4px;
+  }
+  .menu-utility-label {
+    display: none;
+  }
+  .menu-utility-input {
+    flex-basis: 58px;
+    width: 58px;
+  }
+  .menu-redeem-viewer {
+    padding: 3px 4px;
+    font-size: 7px;
+  }
+  .menu-redeem-pill {
+    padding: 2px 5px;
+    font-size: 7px;
+  }
 }
 
 .overlay#screen-admin-auth {
@@ -614,8 +640,7 @@
     grid-template-columns: 1fr;
   }
   .menu-utility-bar {
-    position: static;
-    max-width: 100%;
-    margin-bottom: 10px;
+    position: absolute;
+    width: min(210px, calc(100% - 12px));
   }
 }

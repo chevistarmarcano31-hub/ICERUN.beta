@@ -472,6 +472,7 @@ const UI = {
       document.getElementById('volVal').textContent = save.options.volume;
       volEl.addEventListener('input', e => {
         save.options.volume = +e.target.value;
+        if (save.options.audio) save.options.audio.master = save.options.volume;
         document.getElementById('volVal').textContent = e.target.value;
         Audio2.updateMusicVolume();
         Save.write();
@@ -482,6 +483,7 @@ const UI = {
       document.getElementById('sfxVal').textContent = save.options.sfx;
       sfxEl.addEventListener('input', e => {
         save.options.sfx = +e.target.value;
+        if (save.options.audio) save.options.audio.sfx = save.options.sfx;
         document.getElementById('sfxVal').textContent = e.target.value;
         Save.write();
       });
@@ -501,6 +503,7 @@ const UI = {
       btn.addEventListener('click', () => {
         this.setSelectedInGroup('[data-toggle="music"]', btn);
         save.options.music = btn.dataset.value === 'on';
+        if (save.options.audio) save.options.audio.musicEnabled = save.options.music;
         Audio2.setMusicEnabled(save.options.music);
         Save.write();
       });
@@ -545,6 +548,13 @@ const UI = {
       const label = document.getElementById('mobileHudSizeVal');
       if (label) label.textContent = value;
       this.setMobileHudScale(value / 100);
+    });
+    const mobileHudOpacity = document.getElementById('mobileHudOpacity');
+    if (mobileHudOpacity) mobileHudOpacity.addEventListener('input', e => {
+      const value = Number(e.target.value);
+      const label = document.getElementById('mobileHudOpacityVal');
+      if (label) label.textContent = value;
+      this.setMobileHudOpacity(value / 100);
     });
     document.querySelectorAll('[data-hud-autohide]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -811,6 +821,7 @@ const UI = {
         el.style.removeProperty('bottom');
         el.style.removeProperty('position');
         el.style.removeProperty('--mobile-hud-scale');
+        el.style.removeProperty('opacity');
         el.style.removeProperty('transform');
         continue;
       }
@@ -822,7 +833,9 @@ const UI = {
         el.style.setProperty('position', 'absolute', 'important');
       }
       const scale = item.scale || 1;
+      const opacity = item.opacity ?? 1;
       el.style.setProperty('--mobile-hud-scale', scale);
+      el.style.setProperty('opacity', String(opacity), 'important');
       el.style.setProperty('transform', id === 'hud-top-center'
         ? `translateX(-50%) scale(calc(var(--hud-scale) * ${scale}))`
         : `scale(calc(var(--hud-scale) * ${scale}))`);
@@ -857,12 +870,16 @@ const UI = {
     toolbar.innerHTML = `
       <strong>EDITAR HUD</strong>
       <label>Tamaño <input type="range" min="60" max="150" value="100" id="mobileHudToolbarSize"></label>
+      <label>Opacidad <input type="range" min="30" max="100" step="5" value="100" id="mobileHudToolbarOpacity"></label>
       <button type="button" id="mobileHudToolbarReset">↻ Restablecer</button>
       <button type="button" id="mobileHudToolbarDone">✓ Guardar</button>
     `;
     app.appendChild(toolbar);
     toolbar.querySelector('#mobileHudToolbarSize').addEventListener('input', event => {
       this.setMobileHudScale(Number(event.target.value) / 100);
+    });
+    toolbar.querySelector('#mobileHudToolbarOpacity').addEventListener('input', event => {
+      this.setMobileHudOpacity(Number(event.target.value) / 100);
     });
     toolbar.querySelector('#mobileHudToolbarReset').addEventListener('click', () => {
       const orientation = this.mobileHudOrientation();
@@ -880,8 +897,15 @@ const UI = {
     const size = document.getElementById('mobileHudSize');
     const label = document.getElementById('mobileHudSizeVal');
     const value = Math.round((item?.scale || 1) * 100);
+    const opacity = Math.round((item?.opacity ?? 1) * 100);
     if (size) size.value = value;
     if (label) label.textContent = value;
+    const opacityInput = document.getElementById('mobileHudOpacity');
+    const opacityLabel = document.getElementById('mobileHudOpacityVal');
+    const toolbarOpacity = document.getElementById('mobileHudToolbarOpacity');
+    if (opacityInput) opacityInput.value = opacity;
+    if (opacityLabel) opacityLabel.textContent = opacity;
+    if (toolbarOpacity) toolbarOpacity.value = opacity;
     document.querySelectorAll('[data-mobile-hud-target]').forEach(el => {
       el.classList.toggle('mobile-hud-selected', el.dataset.mobileHudTarget === id);
     });
@@ -895,6 +919,17 @@ const UI = {
     layout[id].scale = scale;
     const el = document.getElementById(id);
     if (el) el.style.setProperty('--mobile-hud-scale', scale);
+    Save.write();
+  },
+
+  setMobileHudOpacity(opacity) {
+    const id = this._mobileHudSelected;
+    if (!id) return;
+    const layout = this.mobileHudLayout();
+    if (!layout[id]) layout[id] = { x: 0, y: 0, scale: 1, opacity: 1 };
+    layout[id].opacity = opacity;
+    const el = document.getElementById(id);
+    if (el) el.style.setProperty('opacity', String(opacity), 'important');
     Save.write();
   },
 

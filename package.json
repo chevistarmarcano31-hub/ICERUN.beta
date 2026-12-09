@@ -2,14 +2,18 @@
   "name": "ICE-RUN",
   "private": true,
   "scripts": {
+    "build:www": "node scripts/build-www.js",
     "android:add": "npx cap add android",
-    "android:sync": "npx cap sync android",
+    "android:sync": "npm run build:www && npx cap sync android",
     "android:assets": "npx capacitor-assets generate",
-    "android:build": "npx cap copy android && cd android && gradlew.bat assembleDebug",
-    "android:release": "npx cap copy android && cd android && gradlew.bat assembleRelease"
+    "android:build": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleDebug",
+    "android:release": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleRelease",
+    "build:apk": "npm run android:release"
   },
   "dependencies": {
+    "@capacitor/app": "^7.0.0",
     "@capacitor/android": "^7.4.0",
+    "@capacitor/browser": "^7.0.0",
     "@capacitor/cli": "^7.4.0",
     "@capacitor/core": "^7.4.0"
   },
