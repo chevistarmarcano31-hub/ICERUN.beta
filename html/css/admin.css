@@ -41,9 +41,6 @@
   font-size: 8px;
   outline: none;
   user-select: text;
-}
-
-.menu-utility-input {
   flex: 1 1 70px;
   width: 70px;
   min-width: 0;

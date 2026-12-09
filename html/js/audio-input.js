@@ -4,12 +4,14 @@ const Audio2 = {
   musicTrack: 0,
   musicEnabled: true,
   sfxEnabled: true,
+  audioUnlocked: false,
   musicTracks: [
     'audio/audio/musica-de-fondo-1.mp3',
     'audio/audio/musica-de-fondo-2.mp3',
     'audio/audio/musica-de-fondo-3.mp3',
   ],
   init() {
+    this.audioUnlocked = true;
     if (!this.ctx) {
       try { this.ctx = new (window.AudioContext||window.webkitAudioContext)(); } catch {}
     }
@@ -17,9 +19,10 @@ const Audio2 = {
     this.startMusic();
   },
   startMusic() {
+    if (!this.audioUnlocked) return;
     if (!this.music) {
       this.music = new Audio();
-      this.music.preload = 'auto';
+      this.music.preload = 'none';
       this.music.loop = false;
       this.music.autoplay = false;
       this.music.dataset.track = '-1';

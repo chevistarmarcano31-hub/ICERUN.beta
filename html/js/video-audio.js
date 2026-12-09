@@ -51,8 +51,8 @@ const VideoSettings = {
         save.options.video.hudScale = Number(hudScale.value) / 100;
         document.getElementById('videoHudScaleVal').textContent = hudScale.value;
         this.applyHud();
-        Save.write();
       });
+      hudScale.addEventListener('change', () => Save.write());
     }
     const hudOpacity = document.getElementById('optHudOpacity');
     if (hudOpacity) {
@@ -61,21 +61,10 @@ const VideoSettings = {
         save.options.video.hudOpacity = Number(hudOpacity.value) / 100;
         document.getElementById('videoHudOpacityVal').textContent = hudOpacity.value;
         this.applyHud();
-        Save.write();
       });
+      hudOpacity.addEventListener('change', () => Save.write());
     }
 
-    const master = document.getElementById('optVolume');
-    if (master) {
-      master.value = save.options.audio.master;
-      master.addEventListener('input', () => {
-        save.options.audio.master = Number(master.value);
-        save.options.volume = save.options.audio.master;
-        document.getElementById('volVal').textContent = master.value;
-        Audio2.updateMusicVolume();
-        Save.write();
-      });
-    }
     const musicVolume = document.getElementById('optMusicVolume');
     if (musicVolume) {
       musicVolume.value = save.options.audio.music;
@@ -83,28 +72,9 @@ const VideoSettings = {
         save.options.audio.music = Number(musicVolume.value);
         document.getElementById('musicVal').textContent = musicVolume.value;
         Audio2.updateMusicVolume();
-        Save.write();
       });
+      musicVolume.addEventListener('change', () => Save.write());
     }
-    const sfx = document.getElementById('optSfx');
-    if (sfx) {
-      sfx.value = save.options.audio.sfx;
-      sfx.addEventListener('input', () => {
-        save.options.audio.sfx = Number(sfx.value);
-        save.options.sfx = save.options.audio.sfx;
-        document.getElementById('sfxVal').textContent = sfx.value;
-        Save.write();
-      });
-    }
-    document.querySelectorAll('[data-toggle="music"]').forEach(button => {
-      button.addEventListener('click', () => {
-        save.options.audio.musicEnabled = button.dataset.value === 'on';
-        save.options.music = save.options.audio.musicEnabled;
-        Audio2.setMusicEnabled(save.options.audio.musicEnabled);
-        this.refreshSelectedState();
-        Save.write();
-      });
-    });
     document.querySelectorAll('[data-toggle="sfx"]').forEach(button => {
       button.addEventListener('click', () => {
         save.options.audio.sfxEnabled = button.dataset.value === 'on';

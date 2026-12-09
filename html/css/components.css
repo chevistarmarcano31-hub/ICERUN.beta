@@ -1,29 +1,4 @@
 /* ===== components.css ===== */
-/* Lenguaje visual global de botones: mismo acabado que el menú principal. */
-button {
-  color: #e0f7ff;
-  background: linear-gradient(135deg, rgba(160,230,255,.2), rgba(20,80,120,.6) 50%, rgba(5,30,50,.8));
-  border: 2px solid rgba(128,212,255,.7);
-  border-radius: 8px;
-  font-family: 'Pixelify Sans', 'Courier New', monospace;
-  font-weight: bold;
-  text-shadow: 0 0 5px rgba(0,229,255,.5), 0 2px 2px rgba(0,0,0,.8);
-  box-shadow: 0 4px 15px rgba(0,0,0,.5), inset 0 2px 5px rgba(255,255,255,.35), inset 0 -4px 10px rgba(0,100,150,.3);
-  transition: all .25s ease-out;
-}
-button:hover:not(:disabled) {
-  color: #fff;
-  background: linear-gradient(135deg, rgba(0,229,255,.4), rgba(40,130,180,.8) 50%, rgba(10,50,80,.9));
-  border-color: #fff;
-  box-shadow: 0 0 20px rgba(0,229,255,.65), 0 0 35px rgba(0,229,255,.28), inset 0 0 15px rgba(255,255,255,.65);
-  transform: translateY(-2px);
-}
-button:active:not(:disabled) {
-  transform: translateY(1px) scale(1);
-  box-shadow: 0 2px 5px rgba(0,0,0,.6), inset 0 2px 10px rgba(0,0,0,.5);
-}
-button:disabled { opacity: .38; }
-
 /* Inventario modal */
 .inv-modal-stats {
   display:flex; gap:24px; margin-bottom:16px;
@@ -342,6 +317,7 @@ button:disabled { opacity: .38; }
 
 /* Acabado único del menú para todos los botones de la interfaz. */
 button {
+  transition: all .25s ease-out;
   color: #e0f7ff !important;
   background: linear-gradient(135deg, rgba(160,230,255,.2) 0%, rgba(20,80,120,.6) 50%, rgba(5,30,50,.8) 100%) !important;
   border: 2px solid rgba(128,212,255,.7) !important;
@@ -393,6 +369,7 @@ button:active:not(:disabled) {
   box-shadow: 0 2px 5px rgba(0,0,0,.6), inset 0 2px 10px rgba(0,0,0,.5), inset 0 0 10px rgba(0,229,255,.5) !important;
 }
 button:disabled {
+  opacity: .38;
   color: #7d929e !important;
   border-color: rgba(128,212,255,.35) !important;
   box-shadow: none !important;

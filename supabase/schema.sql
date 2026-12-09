@@ -27,6 +27,10 @@ create table if not exists public.ice_run_redeem_codes (
   created_at timestamptz not null default now()
 );
 
+create index if not exists ice_run_redeem_codes_enabled_visible_idx
+  on public.ice_run_redeem_codes (visible_in_menu, code)
+  where enabled;
+
 create table if not exists public.ice_run_redemptions (
   user_id uuid not null references auth.users(id) on delete cascade,
   code text not null references public.ice_run_redeem_codes(code) on delete restrict,

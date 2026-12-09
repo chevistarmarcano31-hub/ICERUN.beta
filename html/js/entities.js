@@ -649,11 +649,13 @@ class Player {
       ctx.restore();
     }
 
-    const aura = ctx.createRadialGradient(this.x, this.y, 4, this.x, this.y, 36);
-    aura.addColorStop(0, dashing ? 'rgba(255,213,79,0.6)' : 'rgba(0,229,255,0.35)');
-    aura.addColorStop(1, 'rgba(0,229,255,0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath(); ctx.arc(this.x, this.y, 36, 0, Math.PI*2); ctx.fill();
+    if (!Game.reduceVisualEffects()) {
+      const aura = ctx.createRadialGradient(this.x, this.y, 4, this.x, this.y, 36);
+      aura.addColorStop(0, dashing ? 'rgba(255,213,79,0.6)' : 'rgba(0,229,255,0.35)');
+      aura.addColorStop(1, 'rgba(0,229,255,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(this.x, this.y, 36, 0, Math.PI*2); ctx.fill();
+    }
 
     const aimLen = 45;
     const aimX = this.x + Math.cos(this.aimAngle) * (this.size + aimLen);
@@ -1602,11 +1604,13 @@ class Boss {
 
   draw(ctx, now) {
     const slowed = this.slowUntil && now < this.slowUntil;
-    const aura = ctx.createRadialGradient(this.x, this.y, 10, this.x, this.y, 100);
-    aura.addColorStop(0, slowed ? 'rgba(125,255,255,0.5)' : 'rgba(255,61,113,0.4)');
-    aura.addColorStop(1, 'rgba(255,61,113,0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath(); ctx.arc(this.x, this.y, 100, 0, Math.PI*2); ctx.fill();
+    if (!Game.reduceVisualEffects()) {
+      const aura = ctx.createRadialGradient(this.x, this.y, 10, this.x, this.y, 100);
+      aura.addColorStop(0, slowed ? 'rgba(125,255,255,0.5)' : 'rgba(255,61,113,0.4)');
+      aura.addColorStop(1, 'rgba(255,61,113,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(this.x, this.y, 100, 0, Math.PI*2); ctx.fill();
+    }
 
     const sprite = enemySprite(this.def);
     if (sprite) {

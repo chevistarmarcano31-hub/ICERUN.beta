@@ -475,8 +475,8 @@ const UI = {
         if (save.options.audio) save.options.audio.master = save.options.volume;
         document.getElementById('volVal').textContent = e.target.value;
         Audio2.updateMusicVolume();
-        Save.write();
       });
+      volEl.addEventListener('change', () => Save.write());
     }
     if (sfxEl) {
       sfxEl.value = save.options.sfx;
@@ -485,8 +485,8 @@ const UI = {
         save.options.sfx = +e.target.value;
         if (save.options.audio) save.options.audio.sfx = save.options.sfx;
         document.getElementById('sfxVal').textContent = e.target.value;
-        Save.write();
       });
+      sfxEl.addEventListener('change', () => Save.write());
     }
 
     document.querySelectorAll('[data-toggle="minimap"]').forEach(btn => {

@@ -121,6 +121,11 @@ const Game = {
     return base * (this.coop ? 1.6 : 1);
   },
 
+  reduceVisualEffects() {
+    const video = save.options.video || {};
+    return video.quality === 'low' || video.fps === '30';
+  },
+
   activePlayers() {
     return this.players.length ? this.players : (this.player ? [this.player] : []);
   },
@@ -615,11 +620,9 @@ const Game = {
     if (ny - size < CFG.WALL || ny + size > CFG.H - CFG.WALL) return true;
     for (const o of r.obstacles) {
       if (o.hp <= 0) continue;
-      const closest = {
-        x: Util.clamp(nx, o.x, o.x + o.w),
-        y: Util.clamp(ny, o.y, o.y + o.h),
-      };
-      const dx = nx - closest.x, dy = ny - closest.y;
+      const closestX = Util.clamp(nx, o.x, o.x + o.w);
+      const closestY = Util.clamp(ny, o.y, o.y + o.h);
+      const dx = nx - closestX, dy = ny - closestY;
       if (dx * dx + dy * dy < size * size) return true;
     }
     for (const e of this.enemies) {
@@ -676,14 +679,13 @@ const Game = {
     if (!r) return;
     for (const o of r.obstacles) {
       if (o.hp <= 0) continue;
-      const closest = {
-        x: Util.clamp(p.x, o.x, o.x + o.w),
-        y: Util.clamp(p.y, o.y, o.y + o.h),
-      };
-      if (Util.circleCollide(p, closest, p.size, 0)) {
-        const ang = Math.atan2(p.y - closest.y, p.x - closest.x);
-        p.x = closest.x + Math.cos(ang) * p.size;
-        p.y = closest.y + Math.sin(ang) * p.size;
+      const closestX = Util.clamp(p.x, o.x, o.x + o.w);
+      const closestY = Util.clamp(p.y, o.y, o.y + o.h);
+      const dx = p.x - closestX, dy = p.y - closestY;
+      if (dx * dx + dy * dy < p.size * p.size) {
+        const ang = Math.atan2(dy, dx);
+        p.x = closestX + Math.cos(ang) * p.size;
+        p.y = closestY + Math.sin(ang) * p.size;
       }
     }
 
@@ -1100,7 +1102,12 @@ const Game = {
     for (const p of this.activePlayers()) p.update(dt, now);
 
     for (const e of this.enemies) e.update(dt, now);
-    this.enemies = this.enemies.filter(e => !e.dead);
+    let aliveCount = 0;
+    for (let i = 0; i < this.enemies.length; i++) {
+      const enemy = this.enemies[i];
+      if (!enemy.dead) this.enemies[aliveCount++] = enemy;
+    }
+    this.enemies.length = aliveCount;
     if (this.currentRoom) this.currentRoom.enemies = this.enemies;
 
     if (this.survivalMode) {
@@ -1201,7 +1208,12 @@ const Game = {
         }
       }
     }
-    this.projectiles = this.projectiles.filter(p => !p.dead);
+    let activeCount = 0;
+    for (let i = 0; i < this.projectiles.length; i++) {
+      const projectile = this.projectiles[i];
+      if (!projectile.dead) this.projectiles[activeCount++] = projectile;
+    }
+    this.projectiles.length = activeCount;
 
     for (const p of this.particles) {
       p.x += p.vx * (dt/16.6);
@@ -1209,13 +1221,23 @@ const Game = {
       p.vx *= 0.95; p.vy *= 0.95;
       p.life -= dt;
     }
-    this.particles = this.particles.filter(p => p.life > 0);
+    let activeParticles = 0;
+    for (let i = 0; i < this.particles.length; i++) {
+      const particle = this.particles[i];
+      if (particle.life > 0) this.particles[activeParticles++] = particle;
+    }
+    this.particles.length = activeParticles;
 
     for (const d of this.damageNumbers) {
       d.y -= dt * 0.05;
       d.life -= dt;
     }
-    this.damageNumbers = this.damageNumbers.filter(d => d.life > 0);
+    let activeDamageNumbers = 0;
+    for (let i = 0; i < this.damageNumbers.length; i++) {
+      const damageNumber = this.damageNumbers[i];
+      if (damageNumber.life > 0) this.damageNumbers[activeDamageNumbers++] = damageNumber;
+    }
+    this.damageNumbers.length = activeDamageNumbers;
 
     if (!this.survivalMode && this.currentRoom && !this.currentRoom.cleared) {
       const noBoss = !this.currentRoom.boss || this.currentRoom.boss.dead;
@@ -1349,20 +1371,22 @@ const Game = {
       ctx.fillStyle = '#5a3a2a';
       ctx.fillRect(sx - 50, sy + 28, 100, 4);
 
-      ctx.save();
-      const glow = ctx.createRadialGradient(sx, sy - 10, 6, sx, sy - 10, 70);
-      glow.addColorStop(0, stall.color + '55');
-      glow.addColorStop(1, stall.color + '00');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(sx, sy - 10, 70, 0, Math.PI*2); ctx.fill();
-      ctx.restore();
+      if (!this.reduceVisualEffects()) {
+        ctx.save();
+        const glow = ctx.createRadialGradient(sx, sy - 10, 6, sx, sy - 10, 70);
+        glow.addColorStop(0, stall.color + '55');
+        glow.addColorStop(1, stall.color + '00');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(sx, sy - 10, 70, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(sx, sy - 18 + Math.sin(t*3 + stall.pulse) * 3);
       ctx.font = '28px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.shadowColor = stall.color;
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = this.reduceVisualEffects() ? 0 : 18;
       ctx.fillText(stall.icon, 0, 0);
       ctx.restore();
 
@@ -1370,7 +1394,7 @@ const Game = {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = stall.color;
       ctx.shadowColor = stall.color;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = this.reduceVisualEffects() ? 0 : 10;
       ctx.fillText(stall.name.toUpperCase(), sx, sy + 48);
       ctx.shadowBlur = 0;
     }
@@ -1427,13 +1451,15 @@ const Game = {
       if (opened) glowColor = '#ffd54f';
       if (locked) glowColor = '#3a3a3a';
 
-      ctx.save();
-      const glow = ctx.createRadialGradient(c.x, c.y + bob, 10, c.x, c.y + bob, 80);
-      glow.addColorStop(0, glowColor + (opened ? 'aa' : locked ? '22' : '55'));
-      glow.addColorStop(1, glowColor + '00');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(c.x, c.y + bob, 80, 0, Math.PI*2); ctx.fill();
-      ctx.restore();
+      if (!this.reduceVisualEffects()) {
+        ctx.save();
+        const glow = ctx.createRadialGradient(c.x, c.y + bob, 10, c.x, c.y + bob, 80);
+        glow.addColorStop(0, glowColor + (opened ? 'aa' : locked ? '22' : '55'));
+        glow.addColorStop(1, glowColor + '00');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(c.x, c.y + bob, 80, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(c.x, c.y + bob);
@@ -1526,14 +1552,16 @@ const Game = {
     ctx.ellipse(m.x, m.y + 50, 70, 14, 0, 0, Math.PI*2);
     ctx.fill();
 
-    ctx.save();
-    const hue = (t * 60) % 360;
-    const glow = ctx.createRadialGradient(m.x, m.y, 10, m.x, m.y, 110);
-    glow.addColorStop(0, `hsla(${hue}, 100%, 60%, 0.35)`);
-    glow.addColorStop(1, `hsla(${hue}, 100%, 60%, 0)`);
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(m.x, m.y, 110, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
+    if (!this.reduceVisualEffects()) {
+      ctx.save();
+      const hue = (t * 60) % 360;
+      const glow = ctx.createRadialGradient(m.x, m.y, 10, m.x, m.y, 110);
+      glow.addColorStop(0, `hsla(${hue}, 100%, 60%, 0.35)`);
+      glow.addColorStop(1, `hsla(${hue}, 100%, 60%, 0)`);
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 110, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
 
     ctx.fillStyle = '#2a1a3a';
     ctx.fillRect(m.x - 50, m.y - 10, 100, 60);

@@ -30,12 +30,10 @@
   outline: 2px dashed rgba(255,213,79,0.75);
   outline-offset: 4px;
   z-index: 80 !important;
+  touch-action: none !important;
 }
 .mobile-hud-editing #abilityBar {
   display: flex !important;
-}
-.mobile-hud-editing [data-mobile-hud-target] {
-  touch-action: none !important;
 }
 #touchControls.mobile-hud-custom-layout {
   inset: 0 !important;
