@@ -50,22 +50,6 @@ const Save = {
         },
         minimap: true,
         difficulty: 'normal',
-        video: {
-          resolution: 'high',
-          quality: 'high',
-          fullscreen: false,
-          aspect: 'fit',
-          fps: '60',
-          hudScale: 1,
-          hudOpacity: 1,
-        },
-        audio: {
-          master: 70,
-          music: 100,
-          musicEnabled: true,
-          sfx: 80,
-          sfxEnabled: true,
-        },
         hud: {
           scale: 1,
           opacity: 1,
@@ -182,15 +166,6 @@ const Save = {
       ...defaults.options,
       ...options,
       video: { ...defaults.options.video, ...(options.video || {}) },
-      audio: {
-        ...defaults.options.audio,
-        master: options.volume ?? defaults.options.audio.master,
-        sfx: options.sfx ?? defaults.options.audio.sfx,
-        musicEnabled: options.music ?? defaults.options.audio.musicEnabled,
-      video: {
-        ...defaults.options.video,
-        ...(options.video || {}),
-      },
       audio: {
         ...legacyAudio,
         ...(options.audio || {}),
