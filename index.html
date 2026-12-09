@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#071a2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -94,6 +94,7 @@
     <div class="hud-element hud-coins-position" id="hud-coins">
       <div class="hud-label">MONEDAS</div>
       <div class="hud-value gold" id="runCoinsText">◆ 0</div>
+      <div class="hud-value gold" id="runCoinsText">◆ 0</div>
     </div>
 
     <div class="hud-element hud-stats-position" id="hud-stats">
@@ -166,7 +167,12 @@
   <!-- ============ INVENTARIO MODAL ============ -->
   <div class="overlay" id="screen-inventory-modal">
     <h2 class="screen-title">🎒 INVENTARIO DE RUN</h2>
+    <h2 class="screen-title">🎒 INVENTARIO DE RUN</h2>
     <div class="inv-modal-stats">
+      <div>◆ Monedas: <strong id="invModalCoins">0</strong></div>
+      <div>📦 Items: <strong id="invModalItemsCount">0</strong></div>
+      <div>⭐ Nivel: <strong id="invModalLevel">1</strong></div>
+      <div>⚔ Jefe: <strong id="invModalBoss">—</strong></div>
       <div>◆ Monedas: <strong id="invModalCoins">0</strong></div>
       <div>📦 Items: <strong id="invModalItemsCount">0</strong></div>
       <div>⭐ Nivel: <strong id="invModalLevel">1</strong></div>
@@ -179,6 +185,7 @@
     <div id="invModalItems" class="inv-modal-grid"></div>
     <h3 class="sub-title">Consumibles</h3>
     <div id="invModalConsumables" class="inv-modal-grid"></div>
+    <button class="btn" id="btn-inv-modal-close">✕ Cerrar (B)</button>
     <button class="btn" id="btn-inv-modal-close">✕ Cerrar (B)</button>
   </div>
 
@@ -246,8 +253,10 @@
 
   <div class="overlay role-progress-screen" id="screen-role-progress">
     <h2 class="screen-title">📈 PROGRESO DE ROL</h2>
+    <h2 class="screen-title">📈 PROGRESO DE ROL</h2>
     <p class="modal-hint">Sube cada rol hasta el nivel 50 para desbloquear armas y habilidades.</p>
     <div id="roleProgressList" class="role-progress-list"></div>
+    <button class="btn danger" id="btn-role-progress-back">← Volver</button>
     <button class="btn danger" id="btn-role-progress-back">← Volver</button>
   </div>
 
@@ -305,23 +314,82 @@
   <div class="overlay" id="screen-options">
     <h2 class="screen-title">⚙️ OPCIONES</h2>
     <div class="settings-sections">
+      <!-- ===== NUEVO: Video y Sonido ===== -->
       <details class="settings-section" open>
-        <summary>🔊 Sonido</summary>
+        <summary>📺 Video y Sonido</summary>
         <div class="options-panel">
+          <h3 class="sub-title">Video</h3>
           <div class="option-row">
-            <label>Volumen: <span id="volVal">70</span>%</label>
-            <input type="range" id="optVolume" min="0" max="100" value="70">
+            <label for="optResolution">Resolución / escala</label>
+            <select id="optResolution" class="option-select">
+              <option value="low">Baja · 480 × 320</option>
+              <option value="medium">Media · 720 × 480</option>
+              <option value="high">Alta · 960 × 640</option>
+              <option value="native">Nativa</option>
+              <option value="auto">Automática</option>
+            </select>
           </div>
           <div class="option-row">
-            <label>Música de ambiente</label>
-            <div class="toggle-group">
-              <button class="toggle-btn active" id="optMusicOn" data-toggle="music" data-value="on">ON</button>
-              <button class="toggle-btn" id="optMusicOff" data-toggle="music" data-value="off">OFF</button>
+            <label for="optQuality">Calidad gráfica</label>
+            <div class="toggle-group" id="qualityGroup">
+              <button class="toggle-btn" type="button" data-video-quality="low">Baja</button>
+              <button class="toggle-btn" type="button" data-video-quality="medium">Media</button>
+              <button class="toggle-btn" type="button" data-video-quality="high">Alta</button>
             </div>
           </div>
           <div class="option-row">
-            <label>Efectos: <span id="sfxVal">80</span>%</label>
+            <label>Pantalla completa</label>
+            <div class="toggle-group" id="fullscreenGroup">
+              <button class="toggle-btn" type="button" data-video-fullscreen="on">ON</button>
+              <button class="toggle-btn" type="button" data-video-fullscreen="off">OFF</button>
+            </div>
+          </div>
+          <div class="option-row">
+            <label for="optAspect">Relación de aspecto</label>
+            <select id="optAspect" class="option-select">
+              <option value="fit">Ajustar · letterbox</option>
+              <option value="stretch">Estirar</option>
+            </select>
+          </div>
+          <div class="option-row">
+            <label for="optFps">FPS objetivo</label>
+            <select id="optFps" class="option-select">
+              <option value="30">30</option>
+              <option value="60">60</option>
+              <option value="auto">Auto</option>
+            </select>
+          </div>
+          <div class="option-row">
+            <label for="optHudScale">Escala de HUD: <span id="videoHudScaleVal">100</span>%</label>
+            <input type="range" id="optHudScale" min="75" max="150" step="5" value="100">
+          </div>
+          <div class="option-row">
+            <label for="optHudOpacity">Opacidad de HUD: <span id="videoHudOpacityVal">100</span>%</label>
+            <input type="range" id="optHudOpacity" min="50" max="100" step="5" value="100">
+          </div>
+          <h3 class="sub-title">Sonido</h3>
+          <div class="option-row">
+            <label for="optVolume">Volumen general: <span id="volVal">70</span>%</label>
+            <input type="range" id="optVolume" min="0" max="100" value="70">
+          </div>
+          <div class="option-row">
+            <label for="optMusicVolume">Música: <span id="musicVal">100</span>%</label>
+            <input type="range" id="optMusicVolume" min="0" max="100" value="100">
+            <div class="toggle-group">
+              <button class="toggle-btn" type="button" id="optMusicOn" data-toggle="music" data-value="on">ON</button>
+              <button class="toggle-btn" type="button" id="optMusicOff" data-toggle="music" data-value="off">OFF</button>
+            </div>
+          </div>
+          <div class="option-row">
+            <label for="optSfx">SFX: <span id="sfxVal">80</span>%</label>
             <input type="range" id="optSfx" min="0" max="100" value="80">
+            <div class="toggle-group">
+              <button class="toggle-btn" type="button" data-toggle="sfx" data-value="on">ON</button>
+              <button class="toggle-btn" type="button" data-toggle="sfx" data-value="off">OFF</button>
+            </div>
+          </div>
+          <div class="settings-section-actions">
+            <button class="btn small" type="button" id="btn-test-sound">🔊 Probar sonido</button>
           </div>
         </div>
       </details>
@@ -388,6 +456,7 @@
 
   <div class="overlay" id="screen-hud">
     <h2 class="screen-title">🎛 PERSONALIZAR HUD</h2>
+    <h2 class="screen-title">🎛 PERSONALIZAR HUD</h2>
     <p class="modal-hint">Ajusta el HUD para que no tape la acción dentro de las salas. Se guarda al instante.</p>
     <div class="hud-preset-row">
       <button class="btn small" type="button" data-hud-preset="full">🖥 Completo</button>
@@ -419,6 +488,7 @@
       <p class="modal-hint">En el celular, activa el editor y arrastra cada elemento como en un shooter. Se guarda por separado para vertical y horizontal.</p>
       <div class="mobile-hud-editor-controls">
         <button class="btn small" id="btn-mobile-hud-edit" type="button">✋ Editar HUD móvil</button>
+        <button class="btn small" id="btn-mobile-hud-edit" type="button">✋ Editar HUD móvil</button>
         <label class="mobile-hud-size">Tamaño: <span id="mobileHudSizeVal">100</span>%
           <input type="range" id="mobileHudSize" min="60" max="150" value="100">
         </label>
@@ -432,12 +502,16 @@
     <div class="options-footer">
       <button class="btn small" id="btn-hud-reset">↻ Restaurar HUD</button>
       <button class="btn" id="btn-hud-back">← Volver (B)</button>
+      <button class="btn small" id="btn-hud-reset">↻ Restaurar HUD</button>
+      <button class="btn" id="btn-hud-back">← Volver (B)</button>
     </div>
   </div>
 
   <div class="overlay" id="screen-stats">
     <h2 class="screen-title">📊 ESTADÍSTICAS</h2>
+    <h2 class="screen-title">📊 ESTADÍSTICAS</h2>
     <div class="stats-grid" id="statsGrid"></div>
+    <button class="btn" id="btn-stats-back">← Volver (B)</button>
     <button class="btn" id="btn-stats-back">← Volver (B)</button>
   </div>
 
@@ -522,6 +596,7 @@
 
   <div class="overlay" id="screen-shop">
     <h2 class="screen-title">🏪 MERCADILLO DEL PISO <span id="shopFloor">1</span></h2>
+    <h2 class="screen-title">🏪 MERCADILLO DEL PISO <span id="shopFloor">1</span></h2>
     <p class="modal-hint">
       Bienes perecederos y reliquias. Los consumibles se acumulan (máx. por tipo).
     </p>
@@ -529,16 +604,20 @@
     <div class="shop-footer">
       <span>◆ <strong id="shopCoins">0</strong></span>
       <button class="btn small" id="btn-shop-close">✕ Salir (B)</button>
+      <span>◆ <strong id="shopCoins">0</strong></span>
+      <button class="btn small" id="btn-shop-close">✕ Salir (B)</button>
     </div>
   </div>
 
   <div class="overlay" id="screen-chest">
+    <h2 class="screen-title">📦 COFRE</h2>
     <h2 class="screen-title">📦 COFRE</h2>
     <p class="modal-hint">Elige un item para esta run.</p>
     <div class="shop-grid" id="chestGrid"></div>
   </div>
 
   <div class="overlay" id="screen-upgrade">
+    <h2 class="screen-title">🎰 GACHA</h2>
     <h2 class="screen-title">🎰 GACHA</h2>
     <p class="modal-hint">Mejoras aleatorias para esta run.</p>
     <div class="shop-grid" id="upgradeGrid"></div>
@@ -563,7 +642,10 @@
 
   <div class="overlay" id="screen-gameover">
     <h2 class="screen-title" id="goTitle">💀 DERROTA</h2>
+    <h2 class="screen-title" id="goTitle">💀 DERROTA</h2>
     <div class="result-info" id="goInfo"></div>
+    <button class="btn" id="btn-go-lobby">🏠 Volver al Lobby</button>
+    <button class="btn gold" id="btn-go-retry">↻ Reintentar</button>
     <button class="btn" id="btn-go-lobby">🏠 Volver al Lobby</button>
     <button class="btn gold" id="btn-go-retry">↻ Reintentar</button>
   </div>
@@ -627,5 +709,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/database-config.js"></script>
 <script src="js/database.js"></script>
+<!-- ===== NUEVO: video-audio.js ===== -->
+<script src="js/video-audio.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch(error => {
+      console.warn('No se pudo registrar el service worker:', error);
+    });
+  }
+</script>
 </body>
 </html>

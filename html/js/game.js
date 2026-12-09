@@ -1068,6 +1068,10 @@ const Game = {
   },
 
   loop(now) {
+    if (typeof VideoSettings !== 'undefined' && !VideoSettings.shouldRender(now)) {
+      requestAnimationFrame(t => this.loop(t));
+      return;
+    }
     const dt = Math.min(now - this.lastTime, 50);
     this.lastTime = now;
 
@@ -1851,6 +1855,10 @@ const Game = {
   },
 
   spawnParticles(x, y, color, n) {
+    if (typeof save !== 'undefined') {
+      if (save.options.video?.quality === 'low') n = Math.ceil(n * 0.35);
+      else if (save.options.video?.fps === '30') n = Math.ceil(n * 0.7);
+    }
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = Util.rand(1, 4);

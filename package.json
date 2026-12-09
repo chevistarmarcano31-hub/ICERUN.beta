@@ -9,6 +9,8 @@
     "android:build": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleDebug",
     "android:release": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleRelease",
     "build:apk": "npm run android:release"
+    "build:apk": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleRelease",
+    "android:release": "npm run build:apk"
   },
   "dependencies": {
     "@capacitor/app": "^7.0.0",
