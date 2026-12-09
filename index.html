@@ -81,7 +81,7 @@
       </div>
       <!-- Reto del piso -->
       <div class="challenge-badge is-hidden" id="challengeBadge">
-        <span class="challenge-icon" id="challengeIcon">âš”</span>
+        <span class="challenge-icon" id="challengeIcon">⚔</span>
         <span class="challenge-text" id="challengeText">Reto</span>
       </div>
     </div>
@@ -93,7 +93,7 @@
 
     <div class="hud-element hud-coins-position" id="hud-coins">
       <div class="hud-label">MONEDAS</div>
-      <div class="hud-value gold" id="runCoinsText">â—† 0</div>
+      <div class="hud-value gold" id="runCoinsText">◆ 0</div>
     </div>
 
     <div class="hud-element hud-stats-position" id="hud-stats">
@@ -165,12 +165,12 @@
 
   <!-- ============ INVENTARIO MODAL ============ -->
   <div class="overlay" id="screen-inventory-modal">
-    <h2 class="screen-title">ðŸŽ’ INVENTARIO DE RUN</h2>
+    <h2 class="screen-title">🎒 INVENTARIO DE RUN</h2>
     <div class="inv-modal-stats">
-      <div>â—† Monedas: <strong id="invModalCoins">0</strong></div>
-      <div>ðŸ“¦ Items: <strong id="invModalItemsCount">0</strong></div>
-      <div>â­ Nivel: <strong id="invModalLevel">1</strong></div>
-      <div>âš” Jefe: <strong id="invModalBoss">â€”</strong></div>
+      <div>◆ Monedas: <strong id="invModalCoins">0</strong></div>
+      <div>📦 Items: <strong id="invModalItemsCount">0</strong></div>
+      <div>⭐ Nivel: <strong id="invModalLevel">1</strong></div>
+      <div>⚔ Jefe: <strong id="invModalBoss">—</strong></div>
     </div>
     <div class="inv-modal-challenge" id="invModalChallenge"></div>
     <h3 class="sub-title">Sinergias activas</h3>
@@ -179,7 +179,7 @@
     <div id="invModalItems" class="inv-modal-grid"></div>
     <h3 class="sub-title">Consumibles</h3>
     <div id="invModalConsumables" class="inv-modal-grid"></div>
-    <button class="btn" id="btn-inv-modal-close">âœ• Cerrar (B)</button>
+    <button class="btn" id="btn-inv-modal-close">✕ Cerrar (B)</button>
   </div>
 
   <div class="overlay armory-screen" id="screen-armory">
@@ -245,10 +245,10 @@
   </div>
 
   <div class="overlay role-progress-screen" id="screen-role-progress">
-    <h2 class="screen-title">ðŸ“ˆ PROGRESO DE ROL</h2>
+    <h2 class="screen-title">📈 PROGRESO DE ROL</h2>
     <p class="modal-hint">Sube cada rol hasta el nivel 50 para desbloquear armas y habilidades.</p>
     <div id="roleProgressList" class="role-progress-list"></div>
-    <button class="btn danger" id="btn-role-progress-back">â† Volver</button>
+    <button class="btn danger" id="btn-role-progress-back">← Volver</button>
   </div>
 
   <div class="overlay active" id="screen-menu">
@@ -374,12 +374,12 @@
   </div>
 
   <div class="overlay" id="screen-hud">
-    <h2 class="screen-title">ðŸŽ› PERSONALIZAR HUD</h2>
+    <h2 class="screen-title">🎛 PERSONALIZAR HUD</h2>
     <p class="modal-hint">Ajusta el HUD para que no tape la acción dentro de las salas. Se guarda al instante.</p>
     <div class="hud-preset-row">
-      <button class="btn small" type="button" data-hud-preset="full">ðŸ–¥ Completo</button>
-      <button class="btn small" type="button" data-hud-preset="compact">ðŸ—œ Compacto</button>
-      <button class="btn small" type="button" data-hud-preset="immersive">ðŸŒ« Inmersivo</button>
+      <button class="btn small" type="button" data-hud-preset="full">🖥 Completo</button>
+      <button class="btn small" type="button" data-hud-preset="compact">🗜 Compacto</button>
+      <button class="btn small" type="button" data-hud-preset="immersive">🌫 Inmersivo</button>
     </div>
     <div class="options-panel">
       <div class="option-row">
@@ -405,7 +405,7 @@
     <div class="mobile-hud-editor">
       <p class="modal-hint">En el celular, activa el editor y arrastra cada elemento como en un shooter. Se guarda por separado para vertical y horizontal.</p>
       <div class="mobile-hud-editor-controls">
-        <button class="btn small" id="btn-mobile-hud-edit" type="button">âœ‹ Editar HUD móvil</button>
+        <button class="btn small" id="btn-mobile-hud-edit" type="button">✋ Editar HUD móvil</button>
         <label class="mobile-hud-size">Tamaño: <span id="mobileHudSizeVal">100</span>%
           <input type="range" id="mobileHudSize" min="60" max="150" value="100">
         </label>
@@ -414,15 +414,15 @@
     <h3 class="sub-title">Elementos visibles</h3>
     <div id="hudElementToggles" class="hud-toggle-grid"></div>
     <div class="options-footer">
-      <button class="btn small" id="btn-hud-reset">â†» Restaurar HUD</button>
-      <button class="btn" id="btn-hud-back">â† Volver (B)</button>
+      <button class="btn small" id="btn-hud-reset">↻ Restaurar HUD</button>
+      <button class="btn" id="btn-hud-back">← Volver (B)</button>
     </div>
   </div>
 
   <div class="overlay" id="screen-stats">
-    <h2 class="screen-title">ðŸ“Š ESTADÃSTICAS</h2>
+    <h2 class="screen-title">📊 ESTADÍSTICAS</h2>
     <div class="stats-grid" id="statsGrid"></div>
-    <button class="btn" id="btn-stats-back">â† Volver (B)</button>
+    <button class="btn" id="btn-stats-back">← Volver (B)</button>
   </div>
 
   <div class="overlay" id="screen-achievements">
@@ -505,25 +505,25 @@
   </div>
 
   <div class="overlay" id="screen-shop">
-    <h2 class="screen-title">ðŸª MERCADILLO DEL PISO <span id="shopFloor">1</span></h2>
+    <h2 class="screen-title">🏪 MERCADILLO DEL PISO <span id="shopFloor">1</span></h2>
     <p class="modal-hint">
       Bienes perecederos y reliquias. Los consumibles se acumulan (máx. por tipo).
     </p>
     <div class="shop-grid" id="shopGrid"></div>
     <div class="shop-footer">
-      <span>â—† <strong id="shopCoins">0</strong></span>
-      <button class="btn small" id="btn-shop-close">âœ• Salir (B)</button>
+      <span>◆ <strong id="shopCoins">0</strong></span>
+      <button class="btn small" id="btn-shop-close">✕ Salir (B)</button>
     </div>
   </div>
 
   <div class="overlay" id="screen-chest">
-    <h2 class="screen-title">ðŸ“¦ COFRE</h2>
+    <h2 class="screen-title">📦 COFRE</h2>
     <p class="modal-hint">Elige un item para esta run.</p>
     <div class="shop-grid" id="chestGrid"></div>
   </div>
 
   <div class="overlay" id="screen-upgrade">
-    <h2 class="screen-title">ðŸŽ° GACHA</h2>
+    <h2 class="screen-title">🎰 GACHA</h2>
     <p class="modal-hint">Mejoras aleatorias para esta run.</p>
     <div class="shop-grid" id="upgradeGrid"></div>
   </div>
@@ -546,10 +546,10 @@
   </div>
 
   <div class="overlay" id="screen-gameover">
-    <h2 class="screen-title" id="goTitle">ðŸ’€ DERROTA</h2>
+    <h2 class="screen-title" id="goTitle">💀 DERROTA</h2>
     <div class="result-info" id="goInfo"></div>
-    <button class="btn" id="btn-go-lobby">ðŸ  Volver al Lobby</button>
-    <button class="btn gold" id="btn-go-retry">â†» Reintentar</button>
+    <button class="btn" id="btn-go-lobby">🏠 Volver al Lobby</button>
+    <button class="btn gold" id="btn-go-retry">↻ Reintentar</button>
   </div>
 
   <div class="overlay" id="screen-admin-auth" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
@@ -608,6 +608,5 @@
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/admin.js"></script>
-<script src="js/encoding-fix.js"></script>
 </body>
 </html>

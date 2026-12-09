@@ -12,10 +12,9 @@ El proyecto ha sido restaurado a su estructura original con archivos JS y CSS se
 
 ### Soluciones Implementadas
 
-#### 1. Corrección de Codificación
-- **encoding-fix.js**: Script que corrige problemas de codificación en tiempo de ejecución
-- Corrige emojis mal codificados (❄️, 💨, 🗡️, etc.)
-- Corrige caracteres españoles (á, é, í, ó, ú, ñ)
+#### 1. Codificación
+- Los archivos HTML y JavaScript usan UTF-8.
+- Los textos en español y los símbolos de interfaz mantienen su escritura original.
 
 #### 2. Reparación de Botones
 - **ui.js**: Conecta los controles de navegación, opciones, personalización y juego.
@@ -47,8 +46,7 @@ ICE RUN/
 │       ├── weapons.js
 │       ├── game.js
 │       ├── ui.js
-│       ├── admin.js            # Editor con persistencia local
-│       └── encoding-fix.js     # Corrección de codificación
+│       └── admin.js            # Editor con persistencia local
 └── README.md                  # Este archivo
 ```
 
@@ -68,7 +66,6 @@ Abre `html/index.html` y prueba la navegación del menú, las opciones, los logr
 1. Borrar caché del navegador
 2. Recargar la página con Ctrl+F5
 3. Verificar consola del navegador (F12) para errores
-4. Ejecutar `test-game.html` para diagnóstico
 
 ### Características del Juego Restauradas
 
