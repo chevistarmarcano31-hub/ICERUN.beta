@@ -50,6 +50,22 @@ const Save = {
         },
         minimap: true,
         difficulty: 'normal',
+        video: {
+          resolution: 'high',
+          quality: 'high',
+          fullscreen: false,
+          aspect: 'fit',
+          fps: '60',
+          hudScale: 1,
+          hudOpacity: 1,
+        },
+        audio: {
+          master: 70,
+          music: 100,
+          musicEnabled: true,
+          sfx: 80,
+          sfxEnabled: true,
+        },
         hud: {
           scale: 1,
           opacity: 1,
@@ -121,18 +137,18 @@ const Save = {
     };
   },
 
-  load() {
+  load(fallbackData = null) {
     const defaults = this.defaults();
     let stored;
     try {
       const raw = localStorage.getItem(this.KEY);
-      if (!raw) return defaults;
-      stored = JSON.parse(raw);
+      stored = raw ? JSON.parse(raw) : fallbackData;
     } catch (error) {
       console.error('No se pudo leer el progreso guardado:', error);
-      return defaults;
+      stored = fallbackData;
     }
 
+    if (!stored) return defaults;
     if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
       console.warn('El progreso guardado no tiene un formato válido; se usarán valores iniciales.');
       return defaults;
@@ -165,6 +181,12 @@ const Save = {
     merged.options = {
       ...defaults.options,
       ...options,
+      video: { ...defaults.options.video, ...(options.video || {}) },
+      audio: {
+        ...defaults.options.audio,
+        master: options.volume ?? defaults.options.audio.master,
+        sfx: options.sfx ?? defaults.options.audio.sfx,
+        musicEnabled: options.music ?? defaults.options.audio.musicEnabled,
       video: {
         ...defaults.options.video,
         ...(options.video || {}),
@@ -187,6 +209,9 @@ const Save = {
         ...options.lobbyLayouts,
       },
     };
+    merged.options.volume = merged.options.audio.master;
+    merged.options.sfx = merged.options.audio.sfx;
+    merged.options.music = merged.options.audio.musicEnabled;
 
     const customization = stored.customization || {};
     merged.customization = {
@@ -213,6 +238,7 @@ const Save = {
     } catch (error) {
       console.error('No se pudo guardar el progreso:', error);
     }
+    if (typeof DatabaseSync !== 'undefined') DatabaseSync.queuePlayerSave(save);
   },
 
   clear() {
@@ -221,6 +247,7 @@ const Save = {
     } catch (error) {
       console.error('No se pudo borrar el progreso guardado:', error);
     }
+    if (typeof DatabaseSync !== 'undefined') DatabaseSync.queuePlayerSave(this.defaults());
   },
 };
 

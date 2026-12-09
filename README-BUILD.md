@@ -1,4 +1,4 @@
-# Compilación de Ice Run
+# Compilación de Ice Run 1.1.2
 
 ## Requisitos
 
@@ -16,6 +16,17 @@ npm run build:www
 npx cap add android
 npx cap sync android
 npm run android:assets
+npm run build:apk
+```
+
+Configurar las plantillas de `android-config/` dentro del proyecto Android generado:
+
+- `AndroidManifest.xml`: orientación horizontal y aceleración de hardware.
+- `app-build.gradle`: `minSdk 24`, `targetSdk 34`, versión `1.1.2`.
+
+El APK release queda en `android/app/build/outputs/apk/release/`.
+
+## Firma
 npx cap open android
 ```
 
@@ -45,6 +56,11 @@ Crear una clave:
 keytool -genkeypair -v -keystore ice-run-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias ice-run
 ```
 
+No guardar contraseñas ni el archivo `.jks` dentro del repositorio.
+
+## PWA
+
+`manifest.webmanifest` permite instalación ligera. Servir por HTTPS y usar `Add to Home Screen`.
 En `android/gradle.properties` o variables de entorno:
 
 ```properties

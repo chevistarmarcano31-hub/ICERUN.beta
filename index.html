@@ -301,6 +301,7 @@
     <button class="btn lobby-action" id="btn-options-lobby">⚙️ Opciones</button>
     <button class="btn danger lobby-action" id="btn-back-menu">← Menú</button>
     </div>
+    <div class="lobby-app-version" aria-label="Versión de la aplicación">ICE RUN · v1.1.2</div>
   </div>
 
   <div class="overlay characters-screen" id="screen-characters">
@@ -392,6 +393,18 @@
           </div>
         </div>
       </details>
+      <details class="settings-section">
+        <summary>☁️ Cuenta y sincronización</summary>
+        <div class="options-panel">
+          <p class="modal-hint">Conecta una cuenta de Google para sincronizar progreso, ajustes y contenido admin entre tus dispositivos. Sin conexión, el juego conserva el guardado local.</p>
+          <p class="pad-status" id="databaseSyncStatus" role="status">Sin conexión a la base de datos.</p>
+          <div class="settings-section-actions">
+            <button class="btn small gold" id="btn-google-sign-in" type="button">Continuar con Google</button>
+            <button class="btn small is-hidden" id="btn-google-sign-out" type="button">Cerrar sesión</button>
+            <button class="btn small" id="btn-database-sync" type="button">Sincronizar ahora</button>
+          </div>
+        </div>
+      </details>
       <details class="settings-section" open>
         <summary>🎮 Juego</summary>
         <div class="options-panel">
@@ -478,6 +491,9 @@
         <button class="btn small" id="btn-mobile-hud-edit" type="button">✋ Editar HUD móvil</button>
         <label class="mobile-hud-size">Tamaño: <span id="mobileHudSizeVal">100</span>%
           <input type="range" id="mobileHudSize" min="60" max="150" value="100">
+        </label>
+        <label class="mobile-hud-size">Opacidad: <span id="mobileHudOpacityVal">100</span>%
+          <input type="range" id="mobileHudOpacity" min="30" max="100" step="5" value="100">
         </label>
       </div>
     </div>
@@ -690,6 +706,9 @@
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/admin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/database-config.js"></script>
+<script src="js/database.js"></script>
 <!-- ===== NUEVO: video-audio.js ===== -->
 <script src="js/video-audio.js"></script>
 <script>

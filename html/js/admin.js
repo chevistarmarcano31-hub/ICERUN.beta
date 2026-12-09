@@ -296,6 +296,7 @@ const AdminSystem = (() => {
         UI.toast('No se pudo guardar en localStorage (espacio lleno)', 'danger');
       }
     }
+    if (typeof DatabaseSync !== 'undefined') DatabaseSync.queueAdminConfig(state.data);
   }
 
   function loadRedeemed() {
@@ -564,9 +565,42 @@ const AdminSystem = (() => {
         }));
     },
 
-    redeemCode(rawCode) {
+    async redeemCode(rawCode) {
       const code = String(rawCode || '').trim().toUpperCase();
       if (!code) return { ok: false, reason: 'Ingresa un código de canje.' };
+
+      if (typeof DatabaseSync !== 'undefined' && DatabaseSync.client && !DatabaseSync.isAuthenticated()) {
+        return { ok: false, reason: 'Inicia sesión con Google para canjear códigos compartidos.' };
+      }
+
+      if (typeof DatabaseSync !== 'undefined' && DatabaseSync.isAuthenticated()) {
+        let result;
+        try {
+          result = await DatabaseSync.redeemCode(code);
+        } catch (error) {
+          console.error('[Admin] No se pudo canjear el código en la nube:', error);
+          return { ok: false, reason: 'No se pudo contactar la base de datos. Inténtalo de nuevo.' };
+        }
+        if (!result.ok) return result;
+        const entry = {
+          code,
+          label: result.data.label,
+          rewardCoins: result.data.reward_coins,
+          rewardGems: result.data.reward_gems,
+        };
+        state.redeemed.push(code);
+        saveRedeemed();
+        if (typeof save !== 'undefined') {
+          save.metaCoins = result.data.meta_coins;
+          save.metaGems = result.data.meta_gems;
+          if (typeof Save !== 'undefined') Save.write();
+        }
+        if (typeof UI !== 'undefined') {
+          UI.refreshLobby?.();
+          UI.refreshPermShop?.();
+        }
+        return { ok: true, entry };
+      }
 
       const entry = (state.data.redeemCodes || []).find(c => c.code.toUpperCase() === code);
       if (!entry) return { ok: false, reason: 'Código de canje inválido.' };
@@ -768,6 +802,43 @@ const AdminSystem = (() => {
       return { ok: true };
     },
 
+    applyCloudConfig(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      const currentPin = state.data.pinHash;
+      const currentCodes = state.data.redeemCodes;
+      state.data = sanitizeData({ ...state.data, ...data, pinHash: currentPin, redeemCodes: currentCodes });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (error) {
+        console.error('[Admin] No se pudo guardar la configuración sincronizada:', error);
+      }
+      applyAll();
+    },
+
+    applyCloudRedeemCodes(codes) {
+      if (!Array.isArray(codes)) return;
+      state.data.redeemCodes = codes
+        .filter(code => code && typeof code.code === 'string')
+        .map(code => ({
+          code: code.code.toUpperCase(),
+          label: String(code.label || 'Recompensa'),
+          rewardCoins: Math.max(0, Math.round(Number(code.reward_coins ?? code.rewardCoins) || 0)),
+          rewardGems: Math.max(0, Math.round(Number(code.reward_gems ?? code.rewardGems) || 0)),
+          visibleInMenu: code.visible_in_menu !== false && code.visibleInMenu !== false,
+        }));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (error) {
+        console.error('[Admin] No se pudieron guardar los códigos sincronizados:', error);
+      }
+    },
+
+    applyCloudRedemptions(codes) {
+      if (!Array.isArray(codes)) return;
+      state.redeemed = codes.filter(code => typeof code === 'string');
+      saveRedeemed();
+    },
+
     readImageAsDataUrl(file, maxSide = 256) {
       return new Promise((resolve, reject) => {
         if (!file) { reject(new Error('Sin archivo')); return; }
@@ -894,9 +965,9 @@ const AdminPanel = {
 
     const redeemInput = document.getElementById('menuRedeemInput');
     const redeemBtn = document.getElementById('btn-redeem-code');
-    const handleRedeem = () => {
+    const handleRedeem = async () => {
       const code = redeemInput ? redeemInput.value : '';
-      const res = AdminSystem.redeemCode(code);
+      const res = await AdminSystem.redeemCode(code);
       if (!res.ok) {
         if (typeof UI !== 'undefined') UI.toast(res.reason, 'danger');
         return;
@@ -946,6 +1017,11 @@ const AdminPanel = {
   },
 
   requestOpen() {
+    if (typeof DatabaseSync !== 'undefined' && DatabaseSync.client &&
+        (!DatabaseSync.isAuthenticated() || !DatabaseSync.isAdmin)) {
+      UI.toast('Acceso admin: inicia sesión con una cuenta autorizada.', 'danger');
+      return;
+    }
     if (typeof Game !== 'undefined' && Game.battleActive && !Game.paused) {
       this._returnPauseState = false;
       Game.paused = true;

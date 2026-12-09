@@ -1,5 +1,7 @@
 # ICE RUN - Juego de Acción
 
+La configuración de base de datos, sincronización con Google y permisos admin está en [README-DATABASE.md](README-DATABASE.md).
+
 ## Estado del Proyecto
 
 El proyecto ha sido restaurado a su estructura original con archivos JS y CSS separados después de problemas de codificación con la versión consolidada.

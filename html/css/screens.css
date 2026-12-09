@@ -233,6 +233,18 @@
 .lobby-layout-toolbar > span { color: var(--ice-neon); white-space: nowrap; }
 .lobby-layout-toolbar button { cursor: pointer; }
 
+.lobby-app-version {
+ position: absolute;
+ right: max(12px, env(safe-area-inset-right));
+ bottom: max(10px, env(safe-area-inset-bottom));
+ z-index: 20;
+ color: rgba(178,235,242,.72);
+ font: bold 9px 'Courier New', monospace;
+ letter-spacing: 1px;
+ pointer-events: none;
+ text-shadow: 0 0 6px rgba(0,229,255,.35);
+}
+
 /* Opciones */
 .option-select {
   width: 100%;

@@ -3,6 +3,8 @@
   "appName": "Ice Run",
   "webDir": "www",
   "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#040d1a",

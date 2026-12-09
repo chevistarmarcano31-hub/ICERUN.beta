@@ -10,6 +10,8 @@ android {
     applicationId 'com.icerun.game'
     minSdk 24
     targetSdk 34
+    versionCode 102
+    versionName '1.1.2'
     versionCode 14
     versionName '14'
   }
